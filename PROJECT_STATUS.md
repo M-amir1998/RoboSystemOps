@@ -1,0 +1,70 @@
+# RoboSystemOps â€” Project Status
+
+> This file records **observed evidence only**. Status vocabulary:
+> `VERIFIED` (executed here, output inspected) Â· `IMPLEMENTED_NOT_RUN` (code/config exists, not executed
+> in a suitable environment) Â· `BLOCKED` (cannot run here; blocker stated) Â· `EXPERIMENTAL` Â· `PLANNED`.
+> The machine-readable registry is [docs/development/verification_registry.json](docs/development/verification_registry.json).
+
+## Repository and identity
+
+| Item | Value |
+|---|---|
+| Remote | `https://github.com/M-amir1998/RoboSystemOps` (public, pre-existing with MIT `LICENSE` commit `a27c654`) |
+| Working branch | `develop` (pushed per milestone; `main` untouched until a reviewed merge) |
+| Git identity | user-configured identity `M-amir1998` (unchanged; no global config edits) |
+| GitHub auth | `gh` authenticated as `M-amir1998`; matches intended owner |
+| Commit trailers | none â€” no tool co-author or generated-by trailers (project rule, spec Â§5) |
+
+## Environment audit (2026-11-28, session 1)
+
+| Resource | Observed | Budget / requirement | Result |
+|---|---|---|---|
+| OS | Windows 11 Pro (build 26300), x64 | â€” | â€” |
+| CPU | Intel Core i5-1335U, 10 cores / 12 threads | build jobs â‰¤ 2 | OK |
+| RAM | 15.6 GB total; **0.8â€“1.8 GB available** (other user applications resident) | 6 GB smoke target | **WARN** |
+| Disk (C:) | **9.0 GB free at start, 7.4 GB ~30 min later** (system-managed pagefile growth, not project files) | 30 GB min free reserve | **FAIL** |
+| Project footprint | ~150 MB (`.venv` 119 MB, `.cache` 30 MB) | 15 GB cache budget | OK |
+| Compiler | MSVC 19.50.35729 (Visual Studio 2026 Build Tools, toolset 14.50) | C11 / C++20 | OK |
+| CMake / Ninja | 3.31.6 / 1.11.1 (project venv, pip) | â€” | OK |
+| Python | 3.14.0 (venv with system site-packages: numpy 2.3.5, matplotlib 3.10.7, Pillow 12.0.0, pytest 9.0.3, PyYAML 6.0.3) | â‰¥ 3.10 | OK |
+| xacro | 2.1.1 (PyPI, BSD-3, R. Haschke) in venv | URDF expansion | OK |
+| Secret scan | gitleaks 8.30.1 (official release, SHA-256 verified) in `.cache/tools` | before every push | OK |
+| WSL | WSL 2 present; only `docker-desktop` distro (no Ubuntu) | Ubuntu 24.04 | **MISSING** |
+| Docker | Docker Desktop CLI present; engine **stopped**; data disk 46 GB (pre-existing, not project-owned) | optional | not started |
+| ROS 2 / Gazebo / ESP-IDF | not installed | Jazzy / Harmonic / pinned IDF | **MISSING** |
+
+**Consequences (decided at audit time, not later):**
+
+1. The disk reserve is already breached by the host environment, so **no large dependency provisioning**
+   (ROS 2 Jazzy, Gazebo Harmonic, container images, ESP-IDF toolchain) is performed in this session.
+   Pre-existing Docker data is not pruned (not project-owned). The project hard stop is 6 GB free
+   (`configs/resource_budgets.yaml`, chosen with a â‰¤ 1 GB project footprint target).
+2. Work proceeds on the **portable host path**: firmware core, wire protocol, safety state machines,
+   ROS-free host libraries and a deterministic closed-loop host SIL, all built with MSVC.
+3. ROS 2 / Nav2 / Gazebo integration stages are **BLOCKED** until an Ubuntu 24.04 + Jazzy environment
+   with â‰¥ 30 GB free disk is available. They will not be reported as complete.
+
+## Milestones
+
+| Stage | Scope | Status | Evidence |
+|---|---|---|---|
+| 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | IN PROGRESS | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
+
+## Verification ladder (spec Â§33)
+
+| Rung | Status |
+|---|---|
+| 1. Host unit tests with fake clock/HAL | PLANNED |
+| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | PLANNED |
+| 3. ROS mock bringup | BLOCKED (no ROS 2 Jazzy; disk reserve) |
+| 4. ROS + plant SIL | BLOCKED (no ROS 2 Jazzy; disk reserve) |
+| 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
+| 6. Cross-compiled MCU firmware | BLOCKED (no ESP-IDF toolchain; disk reserve) |
+| 7. MCU bench test / HIL | BLOCKED (no hardware) |
+| 8. Low-speed physical robot tests | BLOCKED (no hardware) |
+
+## Known limitations
+
+- Host builds verified with MSVC only; GCC/Clang flags exist but are not executed on this machine.
+- No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
+- Safety functions are educational and not certified; see `docs/safety/` (when added).

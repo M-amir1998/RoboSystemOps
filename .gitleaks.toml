@@ -1,0 +1,15 @@
+# gitleaks configuration: default rules, plus an allowlist limited to gitignored,
+# project-owned dependency/build caches (third-party content that is never committed).
+title = "RoboSystemOps gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "gitignored dependency and build caches (never committed)"
+paths = [
+  '''(^|[\\/])\.venv[\\/]''',
+  '''(^|[\\/])\.cache[\\/]''',
+  '''(^|[\\/])build[\\/]''',
+  '''(^|[\\/])ros_ws[\\/](build|install|log)[\\/]''',
+]

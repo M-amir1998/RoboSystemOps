@@ -1,0 +1,41 @@
+# Project resource ceilings (spec section 3). These are limits that tooling audits and
+# enforces for project-owned outputs; they are NOT measurements of actual consumption.
+# Actual observations are recorded in PROJECT_STATUS.md.
+schema_version: 1
+
+build:
+  max_parallel_jobs: 2
+
+memory:
+  smoke_target_gb: 6.0          # normal smoke scenarios
+  extended_sim_target_gb: 8.0   # optional extended simulation, only if available
+
+disk:
+  min_free_reserve_gb: 30.0     # doctor reports FAIL below this
+  hard_stop_free_gb: 6.0        # generating commands (render, scenario campaigns) refuse below this.
+                                # Chosen for a project footprint target <= 1 GB so the OS keeps >= 5 GB.
+
+# Budgets for project-owned generated trees (paths are relative to repo root).
+owned_outputs:
+  - name: dependency_and_build_cache
+    paths: [".cache", ".venv", "build", "ros_ws/build", "ros_ws/install", "ros_ws/log"]
+    budget_gb: 15.0
+  - name: bags_and_logs
+    paths: ["bags", "runs", "log"]
+    budget_gb: 2.0
+  - name: temporary_renders
+    paths: ["renders"]
+    budget_gb: 1.0
+
+# Paths that `storage clean` may remove. Anything not listed here is never touched.
+cleanable:
+  - build
+  - ros_ws/build
+  - ros_ws/install
+  - ros_ws/log
+  - runs
+  - renders
+  - bags
+  - log
+  - .pytest_cache
+  - .ruff_cache
