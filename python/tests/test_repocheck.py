@@ -40,6 +40,8 @@ def test_emails_flagged_except_examples():
     assert [f.check for f in bad] == ["email"]
     ok = repocheck.scan_content("README.md", b"user@example.com 123+x@users.noreply.github.com")
     assert ok == []
+    bridge = b"/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan"
+    assert repocheck.scan_content("cfg.yaml", bridge) == [], "ros_gz bridge syntax is not e-mail"
 
 
 def test_mojibake_is_flagged_but_real_unicode_is_not():

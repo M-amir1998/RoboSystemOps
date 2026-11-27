@@ -59,7 +59,10 @@ PERSONAL_PATH = re.compile(
     r"|/Users/(?!<|\{|\$|Shared\b)[A-Za-z0-9_.-]+"
 )
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
-EMAIL_ALLOW = re.compile(r"@(example\.(com|org|net)|users\.noreply\.github\.com)$", re.I)
+# Allowed: documentation domains, GitHub noreply, and ros_gz bridge type syntax (x@gz.msgs.Type).
+EMAIL_ALLOW = re.compile(
+    r"@(example\.(com|org|net)|users\.noreply\.github\.com)$|@(gz|ignition)\.msgs\.", re.I
+)
 TEXT_SUFFIXES = {
     ".md",
     ".py",
