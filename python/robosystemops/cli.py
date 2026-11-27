@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from robosystemops import __version__
 from robosystemops.budgets import BudgetConfigError
@@ -41,7 +42,49 @@ def _build_parser() -> argparse.ArgumentParser:
 
     rc = sub.add_parser("repo-check", help="secret/large-file/personal-data gate before commit")
     rc.add_argument("--staged", action="store_true", help="scan only staged changes")
+
+    model = sub.add_parser("model", help="robot parameters and URDF tools")
+    msub = model.add_subparsers(dest="model_command", required=True)
+    for name, text in (
+        ("check", "validate parameters and expanded URDF, print TF tree"),
+        ("urdf", "expand the xacro model to URDF"),
+    ):
+        cmd = msub.add_parser(name, help=text)
+        cmd.add_argument("--params", type=Path, help="alternative robot.yaml (default: canonical)")
+        if name == "urdf":
+            cmd.add_argument("-o", "--output", type=Path, help="write URDF here (default stdout)")
     return parser
+
+
+def _model_main(args) -> int:
+    from robosystemops import robot_model as rm
+    from robosystemops.paths import repo_root
+
+    root = repo_root()
+    params_path = args.params or root / rm.PARAMS_REL
+    try:
+        params = rm.load_params(params_path)
+    except rm.ParamError as exc:
+        for problem in exc.problems:
+            print(f"param error: {problem}", file=sys.stderr)
+        return 1
+    xml = rm.expand_urdf(root, params_path)
+    if args.model_command == "urdf":
+        if args.output:
+            args.output.write_text(xml, encoding="utf-8")
+        else:
+            print(xml)
+        return 0
+    links, joints = rm.parse_urdf(xml)
+    problems = rm.validate_urdf(links, joints, params)
+    for key, value in rm.derived(params).items():
+        print(f"{key:<36} {value:.6g}" if isinstance(value, float) else f"{key:<36} {value}")
+    print()
+    print("\n".join(rm.tf_tree_lines(links, joints)))
+    for problem in problems:
+        print(f"urdf error: {problem}", file=sys.stderr)
+    print(f"\nmodel check: {'PASS' if not problems else 'FAIL'}")
+    return 0 if not problems else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
             from robosystemops import repocheck
 
             return repocheck.main(staged=args.staged)
+        if args.command == "model":
+            return _model_main(args)
     except (RepoRootNotFound, BudgetConfigError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ENV_ERROR

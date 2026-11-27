@@ -121,6 +121,18 @@ def _read_blob(root: Path, rel: str, staged: bool) -> bytes:
     return (root / rel).read_bytes()
 
 
+def _is_mojibake(line: str) -> bool:
+    """True when the line is UTF-8 that was decoded as cp1252 and re-encoded (e.g. 'â‰¥').
+    Genuine non-ASCII text such as 'é' or '≥' does not survive the cp1252->UTF-8 round trip."""
+    if line.isascii():
+        return False
+    try:
+        repaired = line.encode("cp1252").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return False
+    return repaired != line
+
+
 def scan_content(rel: str, data: bytes) -> list[Finding]:
     findings: list[Finding] = []
     p = PurePosixPath(rel)
@@ -132,6 +144,8 @@ def scan_content(rel: str, data: bytes) -> list[Finding]:
         return findings
     text = data.decode("utf-8", errors="replace")
     for lineno, line in enumerate(text.splitlines(), 1):
+        if _is_mojibake(line):
+            findings.append(Finding("mojibake", rel, f"line {lineno}: double-encoded UTF-8"))
         if m := PERSONAL_PATH.search(line):
             findings.append(Finding("personal_path", rel, f"line {lineno}: {m.group(0)[:40]}"))
         for m in EMAIL.finditer(line):

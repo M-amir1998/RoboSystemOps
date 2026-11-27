@@ -42,6 +42,13 @@ def test_emails_flagged_except_examples():
     assert ok == []
 
 
+def test_mojibake_is_flagged_but_real_unicode_is_not():
+    original = "reserve ≥ 30 GB (spec §33) — café"
+    mangled = original.encode("utf-8").decode("cp1252", errors="replace")
+    assert [f.check for f in repocheck.scan_content("a.md", mangled.encode())] == ["mojibake"]
+    assert repocheck.scan_content("a.md", original.encode()) == []
+
+
 def test_utf8_bom_is_flagged():
     findings = repocheck.scan_content("docs/x.json", b"\xef\xbb\xbf{}")
     assert [f.check for f in findings] == ["utf8_bom"]

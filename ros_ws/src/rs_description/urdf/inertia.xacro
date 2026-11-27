@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- Solid-body inertia macros (link frame at the body centroid, principal axes aligned). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m / 12.0 * (y * y + z * z)}" ixy="0" ixz="0"
+               iyy="${m / 12.0 * (x * x + z * z)}" iyz="0"
+               izz="${m / 12.0 * (x * x + y * y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid cylinder whose symmetry axis is the link y axis (drive wheels). -->
+  <xacro:macro name="wheel_inertia_y" params="m r h">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m * (3.0 * r * r + h * h) / 12.0}" ixy="0" ixz="0"
+               iyy="${m * r * r / 2.0}" iyz="0"
+               izz="${m * (3.0 * r * r + h * h) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid cylinder whose symmetry axis is the link z axis (sensor housings). -->
+  <xacro:macro name="cylinder_inertia_z" params="m r h">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m * (3.0 * r * r + h * h) / 12.0}" ixy="0" ixz="0"
+               iyy="${m * (3.0 * r * r + h * h) / 12.0}" iyz="0"
+               izz="${m * r * r / 2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${0.4 * m * r * r}" ixy="0" ixz="0"
+               iyy="${0.4 * m * r * r}" iyz="0" izz="${0.4 * m * r * r}"/>
+    </inertial>
+  </xacro:macro>
+</robot>
