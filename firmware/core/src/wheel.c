@@ -176,6 +176,19 @@ float rso_wheel_control(rso_wheel_t *w, float target_rad_s, bool enabled, float 
     return w->duty;
 }
 
+void rso_wheel_begin_stop(rso_wheel_t *w)
+{
+    if (w == NULL || !w->valid) {
+        return;
+    }
+    const float sp = w->setpoint_rad_s;
+    const float meas = w->measured_rad_s;
+    if (sp * meas >= 0.0f && fabsf(meas) < fabsf(sp)) {
+        rso_slew_reset(&w->slew, meas);
+        w->setpoint_rad_s = meas; /* keeps the acceleration feedforward free of a step */
+    }
+}
+
 void rso_wheel_clear_faults(rso_wheel_t *w)
 {
     if (w != NULL) {

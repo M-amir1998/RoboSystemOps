@@ -5,6 +5,9 @@
 
 static float clampf(float x, float lo, float hi)
 {
+    if (x != x) { /* NaN would pass straight through the comparisons below */
+        return 0.0f;
+    }
     return (x < lo) ? lo : ((x > hi) ? hi : x);
 }
 
@@ -82,6 +85,12 @@ float rso_pid_step(rso_pid_t *p, float setpoint, float measured, float feedforwa
         p->integrator = i_candidate;
     }
     const float unsat = feedforward + p_term + p->integrator + p->d_term;
+    if (!isfinite(unsat) || !isfinite(p->d_term) || !isfinite(p->integrator)) {
+        /* Finite inputs can still overflow with extreme (but valid) gains: fail to zero. */
+        p->invalid_inputs++;
+        rso_pid_reset(p);
+        return 0.0f;
+    }
     p->output = clampf(unsat, c->out_min, c->out_max);
     p->saturated = (unsat > c->out_max) || (unsat < c->out_min);
     return p->output;

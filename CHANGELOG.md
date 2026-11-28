@@ -32,7 +32,23 @@ No release has been tagged yet.
   deterministic mutation fuzz test and an optional libFuzzer target (`host-fuzz` preset).
   Specification in `docs/interfaces/wire_protocol.md`.
 
+- Firmware application core (`rso_fw_t`): session handshake, ARM/DISARM/CLEAR_FAULTS/ESTOP,
+  command validation (session, RFC 1982 sequence, range rejection, TTL), monotonic command
+  watchdog, controlled stops (watchdog, disarm, reconnect, battery) vs immediate cuts (stall,
+  tracking, timing, clock stuck, ESTOP), latched stable fault codes with FAULT_EVENT reporting,
+  bounded whole-frame TX queue, telemetry and diagnostics. State machine and limitations in
+  `docs/safety/firmware_state_machine.md`; ADR 0003 (single command path, firmware authority).
+
 ### Fixed
+- Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the
+  driver is disabled (a retained PWM register previously re-enabled at the pre-cut duty); stop
+  completion is a plausibility check (zero setpoints, low duty, 50 ms dwell) so a frozen
+  encoder cannot report a clean stop; a frozen clock still polls the ESTOP input and latches
+  `CLOCK_STUCK`; configuration bounds for stop timeout and overrun limit; the battery monitor
+  fails closed; sticky expiry for host freshness and command age (no 2^32 us aliasing);
+  `fw_time_ms` is a true millisecond counter; NaN-safe PID; ramp-down starts from the measured
+  speed; back-to-back samples no longer corrupt the speed estimate; ARM keeps the sequence
+  baseline (only HELLO resets it).
 - Build helper: on Windows the merged environment could hold both `PATH` and `Path`, which made
   the child process PATH undefined. Variables are now merged case-insensitively. The MSVC
   environment cache stores only the variables vcvars changes, never unrelated (possibly secret)

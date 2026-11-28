@@ -18,7 +18,10 @@ extern "C" {
 typedef struct {
     uint32_t now_us;
     uint16_t encoder_raw[RSO_WHEEL_COUNT];
-    float duty[RSO_WHEEL_COUNT];
+    float duty[RSO_WHEEL_COUNT];          /* applied output (0 while disabled) */
+    float duty_register[RSO_WHEEL_COUNT]; /* latched value, retained across disable */
+    uint32_t enable_rises_with_duty;      /* enables while the register held a non-zero duty */
+    float last_enable_rise_duty[RSO_WHEEL_COUNT];
     bool motors_enabled;
     bool estop;
     bool battery_present;

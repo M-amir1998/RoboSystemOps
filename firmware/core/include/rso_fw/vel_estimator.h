@@ -17,6 +17,8 @@ extern "C" {
 #endif
 
 #define RSO_VEL_WINDOW_MAX 8u
+/* Samples closer than this to the newest stored sample are ignored (duplicate/back-to-back). */
+#define RSO_VEL_MIN_SAMPLE_GAP_US 1000u
 
 typedef struct {
     uint32_t pos[RSO_VEL_WINDOW_MAX + 1u];

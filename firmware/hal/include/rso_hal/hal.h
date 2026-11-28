@@ -4,7 +4,10 @@
  * Contract for implementations:
  *  - now_us(): monotonic, wrapping uint32 microseconds; must never go backwards except by wrap.
  *  - encoder_raw(): wrapping 16-bit quadrature count, sampled without blocking.
- *  - motor_set(): duty in [-1, 1]; implementations clamp again. Ignored while disabled.
+ *  - motor_set(): duty in [-1, 1]; implementations clamp again. The value is LATCHED in the
+ *    driver register at any time (also while disabled) and applied only while enabled. The core
+ *    therefore zeroes the duty before disabling and sets the new duty before enabling, so an
+ *    enable never powers the bridge with a stale value.
  *  - motor_enable(false) must remove drive power at the driver (enable pin / coast or brake)
  *    independent of the duty value. This is a software path, NOT a certified safety function.
  *  - tx_write(): non-blocking; returns how many bytes were accepted (may be fewer than len).

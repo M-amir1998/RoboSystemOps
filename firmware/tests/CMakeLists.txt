@@ -7,4 +7,7 @@ rso_add_gtest(rso_fw_core_tests
     test_slew.cpp
     test_wheel.cpp
     test_fake_hal.cpp
+    test_firmware.cpp
+    test_firmware_review.cpp
+    test_txq.cpp
   LIBS rso_fw_core rso_hal_fake)

@@ -27,6 +27,8 @@ static void fake_motor_set(void *ctx, uint8_t wheel, float duty)
     } else if (duty < -1.0f) {
         duty = -1.0f;
     }
+    /* Like a real PWM peripheral: the register latches even while the driver is disabled. */
+    f->duty_register[wheel] = duty;
     f->duty[wheel] = f->motors_enabled ? duty : 0.0f;
 }
 
@@ -35,12 +37,17 @@ static void fake_motor_enable(void *ctx, bool enable)
     rso_fake_hal_t *f = (rso_fake_hal_t *)ctx;
     if (f->motors_enabled != enable) {
         f->enable_transitions++;
+        if (enable && (f->duty_register[RSO_WHEEL_LEFT] != 0.0f ||
+                       f->duty_register[RSO_WHEEL_RIGHT] != 0.0f)) {
+            f->enable_rises_with_duty++; /* bridge powered with a latched non-zero duty */
+            f->last_enable_rise_duty[RSO_WHEEL_LEFT] = f->duty_register[RSO_WHEEL_LEFT];
+            f->last_enable_rise_duty[RSO_WHEEL_RIGHT] = f->duty_register[RSO_WHEEL_RIGHT];
+        }
     }
     f->motors_enabled = enable;
-    if (!enable) {
-        f->duty[RSO_WHEEL_LEFT] = 0.0f;
-        f->duty[RSO_WHEEL_RIGHT] = 0.0f;
-    }
+    /* The register is retained across a disable; only the applied output goes to zero. */
+    f->duty[RSO_WHEEL_LEFT] = enable ? f->duty_register[RSO_WHEEL_LEFT] : 0.0f;
+    f->duty[RSO_WHEEL_RIGHT] = enable ? f->duty_register[RSO_WHEEL_RIGHT] : 0.0f;
 }
 
 static size_t fake_tx_write(void *ctx, const uint8_t *data, size_t len)

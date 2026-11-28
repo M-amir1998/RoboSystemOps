@@ -40,8 +40,11 @@ float rso_vel_est_update(rso_vel_est_t *v, uint32_t position, rso_time_us_t now)
     const uint8_t slots = (uint8_t)(v->window + 1u);
     if (v->count > 0u) {
         const uint32_t gap = rso_elapsed_us(now, v->t_us[v->head]);
-        if (gap == 0u) {
-            return v->filtered_rad_s; /* duplicate timestamp: no new information */
+        if (gap < RSO_VEL_MIN_SAMPLE_GAP_US) {
+            /* Back-to-back or duplicate samples: a window of near-coincident timestamps would
+             * divide quantization noise by a tiny dt. Keep the previous estimate; the encoder
+             * position keeps accumulating and the next spaced sample uses it. */
+            return v->filtered_rad_s;
         }
         if (gap > v->max_gap_us) {
             rso_vel_est_reset(v);

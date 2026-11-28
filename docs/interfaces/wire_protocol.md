@@ -80,7 +80,9 @@ names.
 | `0x92` | FAULT_EVENT | `fw_time_ms:u32, state:u8, fault_flags:u32, fault_code:u8` | 10 |
 
 Encoder positions wrap modulo 2³². The host differences consecutive samples with wrap-safe
-arithmetic and never uses absolute values.
+arithmetic and never uses absolute values. `fw_time_ms` is a free-running millisecond counter
+since boot that wraps at 2³² ms, and it is for diagnostics only. `cmd_age_ms` is `0xFFFF` until
+the first accepted command of the session, then saturates (stickily) at `0xFFFE`.
 
 ## Timing contract
 

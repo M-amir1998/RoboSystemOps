@@ -77,6 +77,11 @@ float rso_wheel_control(rso_wheel_t *w, float target_rad_s, bool enabled, float 
 /* Clear latched stall and tracking indications (only when the safety FSM clears faults). */
 void rso_wheel_clear_faults(rso_wheel_t *w);
 
+/* Prepare a controlled stop: when the wheel lags its setpoint in the same direction (e.g.
+ * torque-limited), re-seed the ramp at the measured speed so deceleration starts immediately
+ * instead of first ramping down through speeds the wheel never reached. */
+void rso_wheel_begin_stop(rso_wheel_t *w);
+
 #ifdef __cplusplus
 }
 #endif
