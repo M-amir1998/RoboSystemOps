@@ -20,8 +20,8 @@ diff_drive_controller:
     publish_rate: 50.0
     odom_frame_id: odom
     base_frame_id: base_link
-    # One TF owner per edge: the EKF publishes odom->base_link in the localization profiles;
-    # the plain SIL drive profile overrides this to true.
+    # One TF owner per edge: the EKF publishes odom->base_link (navigation profile); the plain
+    # SIL drive profile consumes no TF.
     enable_odom_tf: false
     open_loop: false
     position_feedback: true

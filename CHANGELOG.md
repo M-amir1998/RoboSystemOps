@@ -57,6 +57,10 @@ No release has been tagged yet.
   link-fault topic); ros2_control xacro (sil / mock backends); `rs_bringup` with a generated
   controller configuration and a SIL launch test (drive, odometry vs truth, link-cut stop).
   `deployment/docker/ros-jazzy.Dockerfile` pins the base image by digest.
+- Nav2 SIL profile (`rs_bringup/launch/nav.launch.py`): occupancy map generated from the SIL
+  world (`robosystemops gen`), robot_localization EKF, AMCL, NavFn + Regulated Pure Pursuit with
+  stamped velocity output; NavigateToPose launch test judged on ground truth; mock-backend
+  bringup test; configuration cross-checked against `robot.yaml` by the Python suite.
 
 ### Fixed
 - GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).

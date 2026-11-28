@@ -77,8 +77,8 @@ diff_drive_controller:
     publish_rate: {float(t["host_control_rate_hz"])}
     odom_frame_id: odom
     base_frame_id: base_link
-    # One TF owner per edge: the EKF publishes odom->base_link in the localization profiles;
-    # the plain SIL drive profile overrides this to true.
+    # One TF owner per edge: the EKF publishes odom->base_link (navigation profile); the plain
+    # SIL drive profile consumes no TF.
     enable_odom_tf: false
     open_loop: false
     position_feedback: true
@@ -116,28 +116,38 @@ GENERATORS: dict[Path, Callable[[dict], str]] = {
 }
 
 
-def all_generated(params: dict) -> dict[Path, str]:
-    """Every generated artifact: parameter-derived files plus the scenario matrix."""
-    from robosystemops import scenario_matrix
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
-    out = {rel: gen(params) for rel, gen in GENERATORS.items()}
+
+def all_generated(params: dict, root: Path = REPO_ROOT) -> dict[Path, str | bytes]:
+    """Every generated artifact: parameter-derived files, the scenario matrix and the Nav2 map
+    (bytes for binary artifacts, str for text)."""
+    from robosystemops import mapgen, scenario_matrix
+
+    out: dict[Path, str | bytes] = {rel: gen(params) for rel, gen in GENERATORS.items()}
     out.update({Path(rel): text for rel, text in scenario_matrix.files().items()})
+    out.update(mapgen.files(root))
     return out
+
+
+def _current(path: Path, binary: bool) -> str | bytes | None:
+    if not path.exists():
+        return None
+    return path.read_bytes() if binary else path.read_text(encoding="utf-8")
 
 
 def run(root: Path, check: bool) -> int:
     params = rm.load_params(root / rm.PARAMS_REL)
     stale = []
-    for rel, content in all_generated(params).items():
+    for rel, content in all_generated(params, root).items():
         path = root / rel
-        current = path.read_text(encoding="utf-8") if path.exists() else None
-        if current == content:
+        if _current(path, isinstance(content, bytes)) == content:
             continue
         if check:
             stale.append(rel.as_posix())
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(content.encode("utf-8"))
+            path.write_bytes(content if isinstance(content, bytes) else content.encode("utf-8"))
             print(f"wrote {rel.as_posix()}")
     if stale:
         print("stale generated files (run `robosystemops gen`): " + ", ".join(stale))

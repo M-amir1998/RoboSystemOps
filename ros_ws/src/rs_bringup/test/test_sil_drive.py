@@ -33,7 +33,8 @@ from std_msgs.msg import Bool
 def generate_test_description():
     share = get_package_share_directory("rs_bringup")
     sil = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(share, "launch", "sil.launch.py")))
+        PythonLaunchDescriptionSource(os.path.join(share, "launch", "sil.launch.py"))
+    )
     return launch.LaunchDescription([sil, launch_testing.actions.ReadyToTest()])
 
 
@@ -81,11 +82,16 @@ class TestSilDrive(unittest.TestCase):
         cmd = n.create_publisher(TwistStamped, "/diff_drive_controller/cmd_vel", 10)
         fault = n.create_publisher(Bool, "/sim/fault/link_disconnect", 10)
 
-        self.assertTrue(self.spin_until(lambda: odom and truth and joints, 90.0),
-                        "controllers/hardware did not come up")
-        self.assertTrue(self.spin_until(lambda: any(
-            s.message == "ACTIVE" for d in diags for s in d.status), 10.0),
-            "firmware never reported ACTIVE")
+        self.assertTrue(
+            self.spin_until(lambda: odom and truth and joints, 90.0),
+            "controllers/hardware did not come up",
+        )
+        self.assertTrue(
+            self.spin_until(
+                lambda: any(s.message == "ACTIVE" for d in diags for s in d.status), 10.0
+            ),
+            "firmware never reported ACTIVE",
+        )
 
         x_truth0 = truth[-1].pose.pose.position.x
         x_odom0 = odom[-1].pose.pose.position.x
@@ -102,9 +108,12 @@ class TestSilDrive(unittest.TestCase):
         dx_truth = truth[-1].pose.pose.position.x - x_truth0
         dx_odom = odom[-1].pose.pose.position.x - x_odom0
         self.assertGreater(dx_truth, 0.6, "robot did not drive")
-        print(f"dx_truth={dx_truth:.3f} dx_odom={dx_odom:.3f} n_odom={len(odom)} n_truth={len(truth)}")
-        self.assertLess(abs(dx_odom - dx_truth), 0.15,
-                        f"odometry {dx_odom:.3f} m vs truth {dx_truth:.3f} m")
+        print(
+            f"dx_truth={dx_truth:.3f} dx_odom={dx_odom:.3f} n_odom={len(odom)} n_truth={len(truth)}"
+        )
+        self.assertLess(
+            abs(dx_odom - dx_truth), 0.15, f"odometry {dx_odom:.3f} m vs truth {dx_truth:.3f} m"
+        )
         self.assertTrue(scans and len(scans[-1].ranges) == 360)
         self.assertTrue(all(math.isfinite(r) or math.isinf(r) for r in scans[-1].ranges))
 
@@ -114,5 +123,7 @@ class TestSilDrive(unittest.TestCase):
         v = truth[-1].twist.twist.linear.x
         self.assertLess(abs(v), 0.02, f"robot still moving at {v:.3f} m/s after link loss")
         levels = [s.level for d in diags[-3:] for s in d.status]
-        self.assertTrue(any(lv in (DiagnosticStatus.STALE, DiagnosticStatus.ERROR)
-                            for lv in levels), f"diagnostics did not degrade: {levels}")
+        self.assertTrue(
+            any(lv in (DiagnosticStatus.STALE, DiagnosticStatus.ERROR) for lv in levels),
+            f"diagnostics did not degrade: {levels}",
+        )

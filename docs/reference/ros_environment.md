@@ -21,13 +21,17 @@ the user's explicit authorization (2026-11-28). Nothing was installed on Windows
 ```bash
 docker build -f deployment/docker/ros-jazzy.Dockerfile -t rso/ros-jazzy-dev:local deployment/docker
 docker volume create rso_build
-docker run --rm -v "$REPO":/ws/repo:ro -v rso_build:/ws/build rso/ros-jazzy-dev:local bash -c '
+docker run --rm --shm-size=1g -v "$REPO":/ws/repo:ro -v rso_build:/ws/build rso/ros-jazzy-dev:local bash -c '
   source /opt/ros/jazzy/setup.bash && cd /ws/build &&
-  colcon build --base-paths /ws/repo/ros_ws/src --build-base ros_build --install-base ros_install &&
-  colcon test  --base-paths /ws/repo/ros_ws/src --build-base ros_build --install-base ros_install &&
+  colcon --log-base ros_log build --base-paths /ws/repo/ros_ws/src --build-base ros_build --install-base ros_install &&
+  colcon --log-base ros_log test --base-paths /ws/repo/ros_ws/src --build-base ros_build --install-base ros_install &&
   colcon test-result --test-result-base ros_build --verbose'
 ```
 
-The repository is mounted read-only and build outputs go to a Docker volume. After the session
-the images and volume are removed (`docker rmi`, `docker volume rm`, `docker builder prune`), as
-the user requested.
+The repository is mounted read-only and build outputs go to the named volume `rso_build`.
+`--shm-size=1g` gives Fast DDS shared-memory transport room for the Nav2 node set.
+
+Cleanup at the end of the session (as the user requested) removes only what this project created,
+by name: `docker rmi rso/ros-jazzy-dev:local ros:jazzy-ros-base` and `docker volume rm rso_build`,
+plus the build cache (`docker builder prune`, which is daemon-wide). `docker system prune` and
+`docker volume prune` are not used: the daemon also holds data that does not belong to this project.

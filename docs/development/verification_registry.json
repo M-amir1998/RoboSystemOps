@@ -224,25 +224,41 @@
    "status": "VERIFIED",
    "evidence": {
     "environment": "ROS 2 Jazzy container (docs/reference/ros_environment.md), GCC 13.3",
-    "command": "colcon test --packages-select rs_bringup (test/test_sil_drive.py)",
-    "result": "controllers active; TwistStamped drives the plant 1.23 m, diff_drive odometry within 2 mm of ground truth; link cut -> firmware watchdog stops the robot, diagnostics STALE/ERROR"
+    "command": "colcon test --packages-select rs_bringup (test_sil_drive.py, test_mock_bringup.py)",
+    "result": "controllers active (SIL and mock_components backends); TwistStamped drives the plant ~1.22 m; the test bounds odometry vs ground truth at 0.15 m (observed 2 mm in 2 runs); link cut -> firmware watchdog stops the robot, diagnostics STALE/ERROR"
    }
   },
   {
    "id": "ros.localization",
-   "title": "robot_localization EKF, SLAM Toolbox, AMCL profiles",
+   "title": "robot_localization EKF + AMCL on a generated map",
    "priority": "P0",
    "stage": 11,
-   "status": "BLOCKED",
-   "blocker": "No ROS 2 Jazzy"
+   "status": "VERIFIED",
+   "evidence": {
+    "environment": "ROS 2 Jazzy container (docs/reference/ros_environment.md), Nav2 1.3.14, robot_localization 3.8.4",
+    "command": "colcon test --packages-select rs_bringup (test_nav_goal.py)",
+    "result": "EKF (wheel vx/vy/yaw rate + gyro yaw rate) owns odom->base_link, AMCL owns map->odom; at the goal AMCL is 0.10-0.12 m / 0.03-0.04 rad from ground truth (2 runs; test bounds 0.25 m / 0.15 rad)"
+   }
   },
   {
    "id": "ros.nav2",
    "title": "Nav2 bringup, costmaps, BT navigator tests",
    "priority": "P0",
    "stage": 11,
-   "status": "BLOCKED",
-   "blocker": "No ROS 2 Jazzy"
+   "status": "VERIFIED",
+   "evidence": {
+    "environment": "ROS 2 Jazzy container (docs/reference/ros_environment.md), Nav2 1.3.14, robot_localization 3.8.4",
+    "command": "colcon test --packages-select rs_bringup (test_nav_goal.py)",
+    "result": "NavigateToPose dock -> pick_a around a shelf row SUCCEEDED in ~14 s; ground truth 0.03-0.06 m from the goal (2 runs; test bound 0.3 m). NavFn + Regulated Pure Pursuit, stamped velocity output"
+   }
+  },
+  {
+   "id": "ros.slam",
+   "title": "SLAM Toolbox mapping profile",
+   "priority": "P1",
+   "stage": 11,
+   "status": "PLANNED",
+   "blocker": "installed in the container image but no profile or test yet; the map is generated from the SIL world"
   },
   {
    "id": "sim.gazebo",

@@ -19,22 +19,52 @@ def generate_launch_description():
     hardware = LaunchConfiguration("hardware")
     controllers = PathJoinSubstitution([bringup, "config", "controllers.yaml"])
     robot_description = ParameterValue(
-        Command([FindExecutable(name="xacro"), " ",
-                 PathJoinSubstitution([desc, "urdf", "rso_amr.urdf.xacro"]),
-                 " ros2_control_hardware:=", hardware, " sil_scenario:=", scenario]),
-        value_type=str)
+        Command(
+            [
+                FindExecutable(name="xacro"),
+                " ",
+                PathJoinSubstitution([desc, "urdf", "rso_amr.urdf.xacro"]),
+                " ros2_control_hardware:=",
+                hardware,
+                " sil_scenario:=",
+                scenario,
+            ]
+        ),
+        value_type=str,
+    )
     spawner = lambda name, extra=(): Node(  # noqa: E731
-        package="controller_manager", executable="spawner", output="screen",
-        arguments=[name, "--controller-manager", "/controller_manager",
-                   "--param-file", controllers, *extra])
-    return LaunchDescription([
-        DeclareLaunchArgument("scenario", default_value=PathJoinSubstitution(
-            [bringup, "scenarios", "nominal_mission.json"])),
-        DeclareLaunchArgument("hardware", default_value="sil"),
-        Node(package="robot_state_publisher", executable="robot_state_publisher",
-             parameters=[{"robot_description": robot_description}], output="screen"),
-        Node(package="controller_manager", executable="ros2_control_node",
-             parameters=[controllers], output="screen"),
-        spawner("joint_state_broadcaster"),
-        spawner("diff_drive_controller"),
-    ])
+        package="controller_manager",
+        executable="spawner",
+        output="screen",
+        arguments=[
+            name,
+            "--controller-manager",
+            "/controller_manager",
+            "--param-file",
+            controllers,
+            *extra,
+        ],
+    )
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument(
+                "scenario",
+                default_value=PathJoinSubstitution([bringup, "scenarios", "nominal_mission.json"]),
+            ),
+            DeclareLaunchArgument("hardware", default_value="sil"),
+            Node(
+                package="robot_state_publisher",
+                executable="robot_state_publisher",
+                parameters=[{"robot_description": robot_description}],
+                output="screen",
+            ),
+            Node(
+                package="controller_manager",
+                executable="ros2_control_node",
+                parameters=[controllers],
+                output="screen",
+            ),
+            spawner("joint_state_broadcaster"),
+            spawner("diff_drive_controller"),
+        ]
+    )
