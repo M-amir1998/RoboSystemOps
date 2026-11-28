@@ -298,7 +298,7 @@
    "priority": "P1",
    "stage": 13,
    "status": "BLOCKED",
-   "blocker": "No ESP-IDF toolchain; disk reserve"
+   "blocker": "no ESP-IDF toolchain; sources exist (firmware/esp32); next: idf.py set-target esp32s3 && idf.py build"
   },
   {
    "id": "transport.pty",
@@ -366,15 +366,15 @@
    "priority": "P2",
    "stage": 18,
    "status": "BLOCKED",
-   "blocker": "No hardware available"
+   "blocker": "no hardware; BOM requirements and bring-up checklist in docs/hardware/ (never executed)"
   },
   {
    "id": "embedded.esp32_target_sources",
-   "title": "ESP32/FreeRTOS HAL and task structure",
+   "title": "ESP32-S3 HAL (PCNT, MCPWM, UART, ADC) and FreeRTOS task structure (firmware/esp32)",
    "priority": "P1",
    "stage": 13,
-   "status": "PLANNED",
-   "blocker": "Not implemented in this session (time); HAL contract and ADR 0001 IDF rules are ready"
+   "status": "IMPLEMENTED_NOT_RUN",
+   "blocker": "never compiled: no ESP-IDF v6.1.1 toolchain on the host (the espressif/idf image is a multi-GB download that was not authorized)"
   }
  ]
 }

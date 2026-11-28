@@ -72,6 +72,10 @@ No release has been tagged yet.
 - CI: `deployment/ci/ros_stage.sh` (ROS 2 Jazzy build + launch tests in an unprivileged container),
   wired into the Jenkinsfile `RUN_ROS` stage; `.dockerignore`; `reports/` ignored and rejected by
   `repo-check`.
+- ESP32-S3 target sources (`firmware/esp32`, ESP-IDF v6.1.1, IMPLEMENTED_NOT_RUN: never compiled):
+  HAL on PCNT/MCPWM/UART/ADC, RX task + 200 Hz control task with the task watchdog.
+- Hardware requirements (`docs/hardware/bom.md`), bring-up checklist (`docs/hardware/bringup.md`,
+  never executed) and the SIL operations runbook (`docs/operations/runbook.md`).
 
 ### Fixed
 - CPU Dockerfile: base pinned by digest; uses the image's existing UID-1000 `ubuntu` user.
