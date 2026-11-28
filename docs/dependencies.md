@@ -14,6 +14,8 @@ dependency.
 | CMake (pip wheel) | 3.31.6 | BSD-3-Clause | build tool | PyPI `cmake` |
 | Ninja (pip wheel) | 1.11.1.4 | Apache-2.0 | build tool | PyPI `ninja` |
 | gitleaks | 8.30.1 | MIT | dev tool (secret scan), not redistributed | GitHub release, SHA-256 verified |
+| GoogleTest | 1.17.0 | BSD-3-Clause | test-only, fetched at configure time (not redistributed) | GitHub release, SHA-256 `65fab701…b27c` |
+| MSVC (VS 2026 Build Tools) | 19.50.35729 | proprietary (host toolchain) | build tool on Windows | pre-installed |
 | NumPy | ≥ 1.26 (verified 2.3.5) | BSD-3-Clause | optional (reports/rendering) | PyPI |
 | Matplotlib | ≥ 3.8 (verified 3.10.7) | Matplotlib (PSF-style) | optional (rendering) | PyPI |
 | Pillow | ≥ 10.0 (verified 12.0.0) | MIT-CMU | optional (rendering) | PyPI |

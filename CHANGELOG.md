@@ -14,6 +14,17 @@ No release has been tagged yet.
   inertia, single-rooted tree, wheel sign convention, footprint, timing consistency) and the
   frames/units/time-domain contract (`docs/architecture/frames_and_units.md`).
 
+- Portable host build: CMake presets (`host-debug`, `host-release`, `host-asan`), MSVC/GCC/Clang
+  warning policy with warnings-as-errors, pinned GoogleTest 1.17.0 (SHA-256, offline cache),
+  `robosystemops build` (imports the MSVC environment on Windows) and `robosystemops gen`
+  (generated `rso_fw/robot_params.h`, drift-tested).
+- Firmware wheel core (C11): wrap-safe time helpers, 16-bit encoder accumulation, windowed velocity
+  estimator, slew limiter, PID with feedforward and conditional-integration anti-windup, wheel
+  channel with velocity + acceleration feedforward and latched stall/tracking detection, HAL
+  interface and deterministic fake HAL.
+- Simulation: deterministic PRNG, first-order wheel drive plant with fault hooks, step-response
+  metrics; closed-loop tests of the real firmware wheel channel.
+
 ### Fixed
 - `PROJECT_STATUS.md` from the bootstrap commit contained double-encoded UTF-8 (a PowerShell
   round-trip); repaired, and `repo-check` now rejects mojibake and UTF-8 BOMs.

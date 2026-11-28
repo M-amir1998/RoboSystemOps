@@ -49,14 +49,15 @@
 | Stage | Scope | Status | Evidence |
 |---|---|---|---|
 | 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | VERIFIED (`288495f`, pushed) | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
-| 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
+| 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
+| 3 | Portable firmware wheel core (encoder, velocity estimate, slew, FF+PI anti-windup, stall/tracking detection), fake HAL, deterministic wheel plant, closed-loop SIL tests | VERIFIED (host: MSVC + Clang) | `host-release` 69/69; `host-asan` 69/69; `host-clang` (strict `-Wconversion` family, `-Werror`) 0 diagnostics, 69/69; `robosystemops lint --tidy` clean; metrics in `docs/firmware/wheel_control.md` |
 
 ## Verification ladder (spec §33)
 
 | Rung | Status |
 |---|---|
-| 1. Host unit tests with fake clock/HAL | PLANNED |
-| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | PLANNED |
+| 1. Host unit tests with fake clock/HAL | VERIFIED for the wheel core (stage 3); protocol/safety pending |
+| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | PARTIAL: wheel loop verified; protocol + full robot pending |
 | 3. ROS mock bringup | BLOCKED (no ROS 2 Jazzy; disk reserve) |
 | 4. ROS + plant SIL | BLOCKED (no ROS 2 Jazzy; disk reserve) |
 | 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
@@ -66,6 +67,7 @@
 
 ## Known limitations
 
-- Host builds verified with MSVC only; GCC/Clang flags exist but are not executed on this machine.
+- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI);
+  GCC and Linux builds are not executed on this machine.
 - No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
 - Safety functions are educational and not certified; see `docs/safety/` (when added).

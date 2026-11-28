@@ -13,9 +13,13 @@
 ## Before every commit
 
 ```text
-robosystemops repo-check --staged   # gitleaks, size cap, generated paths, personal paths / e-mails
-python -m pytest -q                 # plus the C/C++ test presets once present
-ruff check python && ruff format --check python
+robosystemops gen --check                         # generated files match robot.yaml
+robosystemops build --preset host-release --test  # MSVC (Windows) / default compiler
+robosystemops build --preset host-clang --test    # strict -Wconversion family
+robosystemops build --preset host-asan --test     # AddressSanitizer (+UBSan on GCC/Clang Linux)
+robosystemops lint --tidy                         # ruff, clang-format, clang-tidy
+python -m pytest -q
+robosystemops repo-check --staged                 # gitleaks, size cap, generated paths, personal data
 git diff --cached --check
 ```
 

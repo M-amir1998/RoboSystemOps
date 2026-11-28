@@ -43,6 +43,21 @@ def _build_parser() -> argparse.ArgumentParser:
     rc = sub.add_parser("repo-check", help="secret/large-file/personal-data gate before commit")
     rc.add_argument("--staged", action="store_true", help="scan only staged changes")
 
+    build = sub.add_parser("build", help="configure/build/test the portable host tree (CMake)")
+    build.add_argument(
+        "--preset",
+        default="host-debug",
+        choices=["host-debug", "host-release", "host-asan", "host-clang"],
+    )
+    build.add_argument("--test", action="store_true", help="run ctest after building")
+    build.add_argument("--configure-only", action="store_true")
+
+    lint = sub.add_parser("lint", help="ruff + clang-format (+ clang-tidy with --tidy)")
+    lint.add_argument("--tidy", action="store_true", help="also run clang-tidy (needs host-clang)")
+
+    gen = sub.add_parser("gen", help="regenerate artifacts derived from robot.yaml")
+    gen.add_argument("--check", action="store_true", help="fail if generated files are stale")
+
     model = sub.add_parser("model", help="robot parameters and URDF tools")
     msub = model.add_subparsers(dest="model_command", required=True)
     for name, text in (
@@ -106,6 +121,19 @@ def main(argv: list[str] | None = None) -> int:
             return repocheck.main(staged=args.staged)
         if args.command == "model":
             return _model_main(args)
+        if args.command == "build":
+            from robosystemops import build as build_mod
+
+            return build_mod.main(args.preset, test=args.test, configure_only=args.configure_only)
+        if args.command == "lint":
+            from robosystemops import lint
+
+            return lint.main(tidy=args.tidy)
+        if args.command == "gen":
+            from robosystemops import codegen
+            from robosystemops.paths import repo_root
+
+            return codegen.run(repo_root(), check=args.check)
     except (RepoRootNotFound, BudgetConfigError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ENV_ERROR

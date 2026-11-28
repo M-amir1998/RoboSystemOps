@@ -1,0 +1,7 @@
+# C++ (host/, sim/, tests): Google style, 100 columns. firmware/ and protocol/ override this
+# with their own .clang-format (C11, 4-space indent).
+BasedOnStyle: Google
+ColumnLimit: 100
+IncludeBlocks: Regroup
+DerivePointerAlignment: false
+PointerAlignment: Left

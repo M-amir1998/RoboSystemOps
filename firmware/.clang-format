@@ -1,0 +1,9 @@
+# Firmware C11 sources. C++ test files under firmware/tests use the repository root style.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+PointerAlignment: Right
+IncludeBlocks: Preserve
