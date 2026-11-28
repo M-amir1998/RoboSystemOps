@@ -216,8 +216,8 @@
    "status": "VERIFIED",
    "evidence": {
     "environment": "ROS 2 Jazzy container (docs/reference/ros_environment.md)",
-    "command": "colcon test --packages-select rs_bringup (test_mission_e2e.py), 3 runs",
-    "result": "firmware DISARMED until operator ARM; rso_safety_node is the only /diff_drive_controller/cmd_vel publisher; two-station mission COMPLETED (truth 0.19 m from the last station); E-stop while moving: robot stopped in 0.22-0.33 s, mission FAILED/SAFETY_ABORT, no Nav2 goal executing"
+    "command": "colcon test --packages-select rs_bringup (test_mission_e2e.py)",
+    "result": "3 passing runs; 1 earlier run failed at ARM because wheel odometry was not yet fresh (the supervisor refused correctly; the test now waits for odometry before arming, as an operator would). Firmware DISARMED until operator ARM; rso_safety_node is the only /diff_drive_controller/cmd_vel publisher; two-station mission COMPLETED (truth 0.19 m from the last station); E-stop while moving: robot stopped in 0.22-0.33 s, mission FAILED/SAFETY_ABORT, no Nav2 goal executing"
    }
   },
   {
