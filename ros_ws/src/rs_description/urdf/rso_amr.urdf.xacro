@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<!--
+  RoboSystemOps differential-drive AMR. Every dimension and mass comes from config/robot.yaml
+  (single source); inertias are computed from those values. Frames follow REP-103/REP-105:
+  x forward, y left, z up. base_link origin = ground point midway between the wheel contacts.
+  Wheel joints use axis +y, so a positive joint velocity drives the robot forward for BOTH wheels.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rso_amr">
+  <!-- Under ROS the default resolves via ament_index; off-ROS tooling always passes params_file. -->
+  <xacro:arg name="params_file" default="$(find rs_description)/config/robot.yaml"/>
+  <xacro:property name="p" value="${xacro.load_yaml('$(arg params_file)')}"/>
+  <xacro:property name="base" value="${p['base']}"/>
+  <xacro:property name="wh" value="${p['wheels']}"/>
+  <xacro:property name="cs" value="${p['caster']}"/>
+  <xacro:property name="ld" value="${p['lidar']}"/>
+  <xacro:property name="im" value="${p['imu']}"/>
+  <xacro:property name="half_pi" value="${pi / 2.0}"/>
+
+  <xacro:include filename="inertia.xacro"/>
+
+  <material name="rso_body"><color rgba="0.16 0.20 0.27 1.0"/></material>
+  <material name="rso_wheel"><color rgba="0.08 0.08 0.08 1.0"/></material>
+  <material name="rso_sensor"><color rgba="0.95 0.55 0.10 1.0"/></material>
+
+  <!-- Root frame: no inertia on purpose (KDL ignores root inertia). -->
+  <link name="base_link"/>
+
+  <link name="chassis_link">
+    <visual>
+      <geometry><box size="${base['length_m']} ${base['width_m']} ${base['height_m']}"/></geometry>
+      <material name="rso_body"/>
+    </visual>
+    <collision>
+      <geometry><box size="${base['length_m']} ${base['width_m']} ${base['height_m']}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${base['mass_kg']}" x="${base['length_m']}" y="${base['width_m']}"
+                       z="${base['height_m']}"/>
+  </link>
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis_link"/>
+    <origin xyz="0 0 ${base['ground_clearance_m'] + base['height_m'] / 2.0}" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="drive_wheel" params="side y_sign">
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${half_pi} 0 0"/>
+        <geometry><cylinder radius="${wh['radius_m']}" length="${wh['width_m']}"/></geometry>
+        <material name="rso_wheel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${half_pi} 0 0"/>
+        <geometry><cylinder radius="${wh['radius_m']}" length="${wh['width_m']}"/></geometry>
+      </collision>
+      <xacro:wheel_inertia_y m="${wh['mass_kg']}" r="${wh['radius_m']}" h="${wh['width_m']}"/>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="${wh['x_offset_m']} ${y_sign * wh['track_width_m'] / 2.0} ${wh['radius_m']}"
+              rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="20.0" velocity="${p['limits']['max_wheel_velocity_rad_s']}"/>
+      <dynamics damping="0.01" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel side="left" y_sign="1"/>
+  <xacro:drive_wheel side="right" y_sign="-1"/>
+
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${cs['radius_m']}"/></geometry>
+      <material name="rso_wheel"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${cs['radius_m']}"/></geometry>
+    </collision>
+    <xacro:sphere_inertia m="${cs['mass_kg']}" r="${cs['radius_m']}"/>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${cs['x_offset_m']} 0 ${cs['radius_m']}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="${ld['frame']}">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.04"/></geometry>
+      <material name="rso_sensor"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.035" length="0.04"/></geometry>
+    </collision>
+    <xacro:cylinder_inertia_z m="${ld['mass_kg']}" r="0.035" h="0.04"/>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="${ld['frame']}"/>
+    <origin xyz="${ld['xyz_m'][0]} ${ld['xyz_m'][1]} ${ld['xyz_m'][2]}"
+            rpy="${ld['rpy_rad'][0]} ${ld['rpy_rad'][1]} ${ld['rpy_rad'][2]}"/>
+  </joint>
+
+  <link name="${im['frame']}">
+    <visual>
+      <geometry><box size="0.02 0.02 0.008"/></geometry>
+      <material name="rso_sensor"/>
+    </visual>
+    <xacro:box_inertia m="${im['mass_kg']}" x="0.02" y="0.02" z="0.008"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="${im['frame']}"/>
+    <origin xyz="${im['xyz_m'][0]} ${im['xyz_m'][1]} ${im['xyz_m'][2]}"
+            rpy="${im['rpy_rad'][0]} ${im['rpy_rad'][1]} ${im['rpy_rad'][2]}"/>
+  </joint>
+</robot>

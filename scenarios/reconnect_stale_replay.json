@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "capture_h2f",
+      "t": 29.5,
+      "duration_s": 0.1
+    },
+    {
+      "type": "link_disconnect",
+      "t": 30.0,
+      "duration_s": 1.0
+    },
+    {
+      "type": "replay_stale_h2f",
+      "t": 40.0,
+      "duration_s": 0.1
+    }
+  ],
+  "name": "reconnect_stale_replay",
+  "description": "Short link outage, automatic reconnect with a new session, then old-session frames captured while driving (incl. wheel commands) are replayed into the link: all rejected, robot stays disarmed until an explicit rearm.",
+  "duration_s": 50.0,
+  "expect": {
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "includes": [
+        "CMD_TIMEOUT"
+      ]
+    },
+    "firmware_final_state": "FAULT_LATCHED",
+    "transport": {
+      "handshakes": {
+        "ge": 2
+      }
+    },
+    "firmware": {
+      "rx_rejected": {
+        "ge": 10
+      }
+    },
+    "no_motion_between": [
+      [
+        33.0,
+        50.0
+      ]
+    ],
+    "after_fault": [
+      {
+        "fault": "link_disconnect",
+        "no_drive_until_s": 50.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    },
+    {
+      "t": 40.0,
+      "action": "clear"
+    },
+    {
+      "t": 42.0,
+      "action": "arm"
+    },
+    {
+      "t": 43.0,
+      "action": "submit_mission",
+      "id": "M-002",
+      "stations": [
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 2.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "estop_input",
+      "t": 30.0,
+      "duration_s": 2.0
+    }
+  ],
+  "name": "estop_restart",
+  "description": "Physical E-stop input asserted while driving, released 2 s later: immediate cut, no motion until the operator clears and re-arms; a new mission then completes.",
+  "duration_s": 200.0,
+  "expect": {
+    "missions": {
+      "M-001": {
+        "state": "FAILED",
+        "error": "SAFETY_ABORT"
+      },
+      "M-002": {
+        "state": "COMPLETED",
+        "waypoints_reached": 2
+      }
+    },
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "includes": [
+        "ESTOP_INPUT"
+      ]
+    },
+    "host_faults": {
+      "includes": [
+        "FIRMWARE_FAULT"
+      ]
+    },
+    "no_motion_between": [
+      [
+        31.0,
+        42.0
+      ]
+    ],
+    "after_fault": [
+      {
+        "fault": "estop_input",
+        "drive_disabled_within_s": 0.05,
+        "no_drive_until_s": 42.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+# --- Build / install / log trees (C/C++, colcon, CMake) ---
+/build/
+/build-*/
+/install/
+/log/
+/out/
+ros_ws/build/
+ros_ws/install/
+ros_ws/log/
+firmware/esp32/build/
+firmware/esp32/sdkconfig
+firmware/esp32/sdkconfig.old
+firmware/esp32/managed_components/
+CMakeUserPresets.json
+compile_commands.json
+
+# --- Project-owned caches and generated run data (see configs/resource_budgets.yaml) ---
+/.cache/
+/.venv/
+/runs/
+/renders/
+/bags/
+*.mcap
+*.db3
+*.bag
+
+# --- Firmware binaries and debug artifacts ---
+*.bin
+*.elf
+*.hex
+*.map
+*.uf2
+*.pdb
+*.ilk
+*.obj
+*.o
+*.a
+*.lib
+*.exe
+*.dll
+*.so
+*.dylib
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+
+# --- Raw animation frames / large media (only optimized assets in docs/assets are committed) ---
+frames/
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# --- Secrets and local credentials (never commit) ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+sros2_keystore/
+keystore/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

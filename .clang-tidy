@@ -1,0 +1,21 @@
+# Static analysis for production code (firmware/, protocol/, host/, sim/src). Run via
+# `robosystemops lint --tidy` against build/host-clang/compile_commands.json.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  portability-*,
+  cert-err33-c,
+  cert-flp30-c,
+  cert-int09-c,
+  cert-msc30-c,
+  misc-redundant-expression,
+  misc-misplaced-const,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+# The last exclusion: C11 Annex K (memcpy_s, ...) is optional and absent from newlib/ESP-IDF, so
+# portable firmware cannot use it; every memcpy/memmove call site bounds-checks explicitly.
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(firmware|protocol|host|sim)[\\/].*'
+FormatStyle: file

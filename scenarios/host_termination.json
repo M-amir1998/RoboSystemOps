@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "host_freeze",
+      "t": 30.0
+    }
+  ],
+  "name": "host_termination",
+  "description": "Host process freezes for good while driving: the independent firmware watchdog stops the wheels without any host involvement.",
+  "duration_s": 45.0,
+  "expect": {
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "includes": [
+        "CMD_TIMEOUT"
+      ]
+    },
+    "firmware_final_state": "FAULT_LATCHED",
+    "after_fault": [
+      {
+        "fault": "host_freeze",
+        "fw_fault_within_s": {
+          "code": "CMD_TIMEOUT",
+          "s": 0.3
+        },
+        "stopped_within_s": 2.0,
+        "drive_disabled_within_s": 2.0
+      }
+    ]
+  }
+}

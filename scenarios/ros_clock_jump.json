@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "ros_clock_jump",
+      "t": 30.0,
+      "duration_s": 0.1,
+      "value": 3600.0
+    },
+    {
+      "type": "ros_clock_pause",
+      "t": 60.0,
+      "duration_s": 5.0
+    }
+  ],
+  "name": "ros_clock_jump",
+  "description": "ROS time jumps +1 h and later pauses for 5 s during the mission: safety timeouts use steady time only, so the run is identical to nominal.",
+  "duration_s": 220.0,
+  "expect": {
+    "missions": {
+      "M-001": {
+        "state": "COMPLETED",
+        "end_s": {
+          "approx": 137.08,
+          "tol": 0.001
+        }
+      }
+    },
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "none": true
+    },
+    "host_faults": {
+      "none": true
+    }
+  }
+}

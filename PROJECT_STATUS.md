@@ -1,0 +1,102 @@
+# RoboSystemOps — Project Status
+
+> This file records **observed evidence only**. Status vocabulary:
+> `VERIFIED` (executed here, output inspected) · `IMPLEMENTED_NOT_RUN` (code/config exists, not executed
+> in a suitable environment) · `BLOCKED` (cannot run here; blocker stated) · `EXPERIMENTAL` · `PLANNED`.
+> The machine-readable registry is [docs/development/verification_registry.json](docs/development/verification_registry.json).
+
+## Repository and identity
+
+| Item | Value |
+|---|---|
+| Remote | `https://github.com/M-amir1998/RoboSystemOps` (public, pre-existing with MIT `LICENSE` commit `a27c654`) |
+| Working branch | `develop` (pushed per milestone; `main` untouched until a reviewed merge) |
+| Git identity | user-configured identity `M-amir1998` (unchanged; no global config edits) |
+| GitHub auth | `gh` authenticated as `M-amir1998`; matches intended owner |
+| Commit trailers | none — no tool co-author or generated-by trailers (project rule, spec §5) |
+
+## Environment audit (2026-11-28, session 1)
+
+| Resource | Observed | Budget / requirement | Result |
+|---|---|---|---|
+| OS | Windows 11 Pro (build 26300), x64 | — | — |
+| CPU | Intel Core i5-1335U, 10 cores / 12 threads | build jobs ≤ 2 | OK |
+| RAM | 15.6 GB total; **0.8–1.8 GB available** (other user applications resident) | 6 GB smoke target | **WARN** |
+| Disk (C:) | **9.0 GB free at start, 7.4 GB ~30 min later** (system-managed pagefile growth, not project files) | 30 GB min free reserve | **FAIL** |
+| Project footprint | ~150 MB (`.venv` 119 MB, `.cache` 30 MB) | 15 GB cache budget | OK |
+| Compiler | MSVC 19.50.35729 (Visual Studio 2026 Build Tools, toolset 14.50) | C11 / C++20 | OK |
+| CMake / Ninja | 3.31.6 / 1.11.1 (project venv, pip) | — | OK |
+| Python | 3.14.0 (venv with system site-packages: numpy 2.3.5, matplotlib 3.10.7, Pillow 12.0.0, pytest 9.0.3, PyYAML 6.0.3) | ≥ 3.10 | OK |
+| xacro | 2.1.1 (PyPI, BSD-3, R. Haschke) in venv | URDF expansion | OK |
+| Secret scan | gitleaks 8.30.1 (official release, SHA-256 verified) in `.cache/tools` | before every push | OK |
+| WSL | WSL 2 present; only `docker-desktop` distro (no Ubuntu) | Ubuntu 24.04 | **MISSING** |
+| Docker | Docker Desktop CLI present; engine **stopped**; data disk 46 GB (pre-existing, not project-owned) | optional | not started |
+| ROS 2 / Gazebo / ESP-IDF | not installed | Jazzy / Harmonic / pinned IDF | **MISSING** |
+
+**Consequences (decided at audit time, not later):**
+
+1. The disk reserve is already breached by the host environment, so **no large dependency provisioning**
+   (ROS 2 Jazzy, Gazebo Harmonic, container images, ESP-IDF toolchain) is performed in this session.
+   Pre-existing Docker data is not pruned (not project-owned). The project hard stop is 6 GB free
+   (`configs/resource_budgets.yaml`, chosen with a ≤ 1 GB project footprint target).
+2. Work proceeds on the **portable host path**: firmware core, wire protocol, safety state machines,
+   ROS-free host libraries and a deterministic closed-loop host SIL, all built with MSVC.
+3. ROS 2 / Nav2 / Gazebo integration stages are **BLOCKED** until an Ubuntu 24.04 + Jazzy environment
+   with ≥ 30 GB free disk is available. They will not be reported as complete.
+
+## Milestones
+
+| Stage | Scope | Status | Evidence |
+|---|---|---|---|
+| 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | VERIFIED (`288495f`, pushed) | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
+| 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
+| 15 | Motion graphics + README from recorded SIL runs | VERIFIED (host SIL) | `docs/assets/manifest.json` (trace SHA-256, git SHA, seed per asset) |
+| 14 | Jenkinsfile, Dockerfile | IMPLEMENTED_NOT_RUN | no Jenkins server / Docker build on this host |
+| 11–13 | ROS 2 packages (beyond rs_description), Gazebo, ESP32 target | BLOCKED / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
+| 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
+| 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
+| 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
+| 4 | Wire protocol v1: COBS + CRC-32C framing, bounded streaming decoder, typed fixed-point messages, independent Python reference, golden vectors, deterministic fuzz + libFuzzer | VERIFIED (host: MSVC + Clang, `22b730b`) | 97/97 C/C++ tests (MSVC, Clang); Python protocol tests pass; libFuzzer 6.0 M execs / 121 s, 0 crashes; see `docs/interfaces/wire_protocol.md` |
+| 3 | Portable firmware wheel core (encoder, velocity estimate, slew, FF+PI anti-windup, stall/tracking detection), fake HAL, deterministic wheel plant, closed-loop SIL tests | VERIFIED (host: MSVC + Clang, `b7fc764`) | `host-release` 69/69; `host-asan` 69/69; `host-clang` (strict `-Wconversion` family, `-Werror`) 0 diagnostics, 69/69; `robosystemops lint --tidy` clean; metrics in `docs/firmware/wheel_control.md` |
+
+## Verification ladder (spec §33)
+
+| Rung | Status |
+|---|---|
+| 1. Host unit tests with fake clock/HAL | VERIFIED |
+| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | VERIFIED: full robot host SIL, 17 scenarios |
+| 3. ROS mock bringup | BLOCKED (no ROS 2 Jazzy; disk reserve) |
+| 4. ROS + plant SIL | BLOCKED (no ROS 2 Jazzy; disk reserve) |
+| 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
+| 6. Cross-compiled MCU firmware | BLOCKED (no ESP-IDF toolchain; disk reserve) |
+| 7. MCU bench test / HIL | BLOCKED (no hardware) |
+| 8. Low-speed physical robot tests | BLOCKED (no hardware) |
+
+## Known limitations
+
+- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI);
+  GCC and Linux builds are not executed on this machine.
+- No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
+- Safety functions are educational and not certified; see `docs/safety/` (when added).
+
+## Release gate (spec §44) — assessment
+
+The **initial full SIL release gate is NOT met** and no release tag was created:
+- met: portable firmware/transport, fake HAL, watchdog/fault tests, closed-loop SIL, mission
+  orchestration, safety gating, deterministic fault injection, diagnostics, measured CPU tests,
+  four animations/figures from actual runs, README, secret scan, incremental pushes;
+- not met: ROS 2 Jazzy workspace (ros2_control, EKF, Nav2) built and tested; Jenkins executed;
+  ESP32 cross-compile. The hero animation is a host-SIL run, not a Nav2/Gazebo run.
+
+## Session-end evidence (2026-11-28)
+
+| Item | Result |
+|---|---|
+| Branch / remote | `develop` on `M-amir1998/RoboSystemOps`, each milestone pushed and remote SHA verified |
+| C/C++ tests | 232/232 (MSVC 19.50 Release, ASan, Clang 20.1.8 strict) |
+| Python tests | 117 passed (incl. SIL gate, determinism check) |
+| SIL fault matrix | 17/17 scenarios PASS (`docs/testing/fault_matrix.md`) |
+| Static analysis | clang-tidy 0 findings, clang-format/ruff clean |
+| Fuzzing | libFuzzer 6.0 M execs / 121 s on the decoder, 0 crashes |
+| Secret scan | gitleaks 8.30.1 tree + history clean before every push |
+| Resources | project footprint < 1 GB; C: free fluctuated 6.4–19.7 GB from external causes |
