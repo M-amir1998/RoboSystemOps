@@ -51,7 +51,16 @@ No release has been tagged yet.
 
 - Renderer (`python/robosystemops_viz`) and README assets generated from recorded runs with a provenance manifest; Jenkinsfile and CPU Dockerfile (not yet executed).
 
+- ROS 2 Jazzy integration (verified in an unprivileged container, `docs/reference/ros_environment.md`):
+  `rs_hardware/RsoSilSystem` ros2_control SystemInterface that runs the real firmware core, wire
+  protocol and plant behind the hardware interface (LiDAR, IMU, ground truth, diagnostics and a
+  link-fault topic); ros2_control xacro (sil / mock backends); `rs_bringup` with a generated
+  controller configuration and a SIL launch test (drive, odometry vs truth, link-cut stop).
+  `deployment/docker/ros-jazzy.Dockerfile` pins the base image by digest.
+
 ### Fixed
+- GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).
+- FetchContent no longer writes into the source tree when the repository is mounted read-only.
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the
   driver is disabled (a retained PWM register previously re-enabled at the pre-cut duty); stop
   completion is a plausibility check (zero setpoints, low duty, 50 ms dwell) so a frozen

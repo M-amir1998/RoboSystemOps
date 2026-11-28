@@ -51,7 +51,7 @@ float rso_vel_est_update(rso_vel_est_t *v, uint32_t position, rso_time_us_t now)
             v->resets++;
         }
     }
-    v->head = (v->count == 0u) ? 0u : (uint8_t)((v->head + 1u) % slots);
+    v->head = (uint8_t)((v->count == 0u) ? 0u : (v->head + 1u) % slots);
     v->pos[v->head] = position;
     v->t_us[v->head] = now;
     if (v->count < slots) {

@@ -17,6 +17,14 @@
   <xacro:property name="half_pi" value="${pi / 2.0}"/>
 
   <xacro:include filename="inertia.xacro"/>
+  <xacro:include filename="rso_amr.ros2_control.xacro"/>
+  <!-- none | sil | mock: which ros2_control hardware backend to describe (none = plain URDF) -->
+  <xacro:arg name="ros2_control_hardware" default="none"/>
+  <xacro:arg name="sil_scenario" default=""/>
+  <xacro:if value="${'$(arg ros2_control_hardware)' != 'none'}">
+    <xacro:rso_ros2_control hardware="$(arg ros2_control_hardware)"
+                            scenario_file="$(arg sil_scenario)"/>
+  </xacro:if>
 
   <material name="rso_body"><color rgba="0.16 0.20 0.27 1.0"/></material>
   <material name="rso_wheel"><color rgba="0.08 0.08 0.08 1.0"/></material>
