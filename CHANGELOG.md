@@ -39,6 +39,14 @@ No release has been tagged yet.
   bounded whole-frame TX queue, telemetry and diagnostics. State machine and limitations in
   `docs/safety/firmware_state_machine.md`; ADR 0003 (single command path, firmware authority).
 
+- Host libraries (`host/`, C++20, no ROS): diff-drive kinematics with curvature-preserving
+  wheel limits and wrap-safe wheel odometry; command arbiter (estop > fault > not-active >
+  authorized teleop > mission, source timeouts, velocity/acceleration/wheel limits on one
+  path) with a scan-based protective field; firmware transport client (handshake with version
+  check, heartbeat, telemetry freshness on host time, ACK tracking, automatic re-handshake that
+  never re-arms); host safety supervisor (BOOT .. E_STOP_REQUESTED) and mission manager with
+  bounded queue/history, duplicate-id rejection, bounded retries and safety abort.
+
 ### Fixed
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the
   driver is disabled (a retained PWM register previously re-enabled at the pre-cut duty); stop

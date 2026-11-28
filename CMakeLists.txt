@@ -25,4 +25,5 @@ endif()
 
 add_subdirectory(protocol)
 add_subdirectory(firmware)
+add_subdirectory(host)
 add_subdirectory(sim)
