@@ -185,14 +185,20 @@
    "title": "Declarative Jenkinsfile",
    "priority": "P0",
    "stage": 14,
-   "status": "PLANNED"
+   "status": "IMPLEMENTED_NOT_RUN",
+   "blocker": "No Jenkins server available; every stage command executed locally"
   },
   {
    "id": "docs.animations",
    "title": "Motion graphics rendered from recorded runs",
    "priority": "P0",
    "stage": 15,
-   "status": "PLANNED"
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "python -m robosystemops_viz.render runs/final docs/assets",
+    "result": "hero_mission.gif (101 frames, 1.0 MB), dynamic_obstacle.gif (1.1 MB), watchdog_fault.png, odometry_drift.png; provenance in docs/assets/manifest.json",
+    "environment": "host SIL traces; not Nav2/Gazebo/hardware"
+   }
   },
   {
    "id": "ros.interfaces_lifecycle",
@@ -255,8 +261,8 @@
    "title": "Pinned CPU Docker build/test profile",
    "priority": "P1",
    "stage": 14,
-   "status": "BLOCKED",
-   "blocker": "Docker engine stopped; disk reserve prevents pulling images"
+   "status": "IMPLEMENTED_NOT_RUN",
+   "blocker": "Dockerfile authored; image not built (engine stopped, disk below reserve)"
   },
   {
    "id": "transport.can_vcan",
@@ -297,6 +303,14 @@
    "stage": 18,
    "status": "BLOCKED",
    "blocker": "No hardware available"
+  },
+  {
+   "id": "embedded.esp32_target_sources",
+   "title": "ESP32/FreeRTOS HAL and task structure",
+   "priority": "P1",
+   "stage": 13,
+   "status": "PLANNED",
+   "blocker": "Not implemented in this session (time); HAL contract and ADR 0001 IDF rules are ready"
   }
  ]
 }

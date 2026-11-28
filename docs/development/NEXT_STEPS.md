@@ -3,11 +3,15 @@
 Updated at the end of every working session. On resumption: read this file, `PROJECT_STATUS.md`,
 `git status`, `git log --oneline -10`, `git ls-remote origin`, then continue from the last tested checkpoint.
 
-## Immediate (host path)
+## Immediate
 
-1. Stage 2: single-source robot parameters + URDF/xacro + validation.
-2. Stage 3–5: firmware core, wire protocol, safety state machine with host tests.
-3. Stage 6–9: host libraries, deterministic SIL, mission manager, fault matrix.
+1. ESP32-S3 target (`firmware/esp32`, ESP-IDF v6.0.x): HAL over `driver/pulse_cnt.h` +
+   `driver/mcpwm_prelude.h`, control task 200 Hz, RX task + bounded queue, task WDT panic.
+2. ROS 2 Jazzy packages wrapping `host/`: `rs_interfaces`, `rs_hardware` (SystemInterface,
+   `on_init(HardwareComponentInterfaceParams)`), `rs_bringup`, `rs_mission`, `rs_safety`,
+   Nav2/EKF/AMCL configs (rules in ADR 0001).
+3. Run the Jenkinsfile on a Linux agent; build the Docker image with a pinned digest.
+4. Wheel-controller and timing benchmark reports (`benchmark` CLI) from existing metrics.
 
 ## Blocked — needs the user
 

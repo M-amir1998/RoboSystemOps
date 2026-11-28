@@ -20,7 +20,7 @@ robosystemops = "robosystemops.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["python"]
-include = ["robosystemops*"]
+include = ["robosystemops*", "robosystemops_viz*"]
 
 [tool.pytest.ini_options]
 testpaths = ["python/tests"]

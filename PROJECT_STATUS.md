@@ -50,6 +50,9 @@
 |---|---|---|---|
 | 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | VERIFIED (`288495f`, pushed) | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
 | 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
+| 15 | Motion graphics + README from recorded SIL runs | VERIFIED (host SIL) | `docs/assets/manifest.json` (trace SHA-256, git SHA, seed per asset) |
+| 14 | Jenkinsfile, Dockerfile | IMPLEMENTED_NOT_RUN | no Jenkins server / Docker build on this host |
+| 11–13 | ROS 2 packages (beyond rs_description), Gazebo, ESP32 target | BLOCKED / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
 | 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
 | 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
 | 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
@@ -75,3 +78,25 @@
   GCC and Linux builds are not executed on this machine.
 - No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
 - Safety functions are educational and not certified; see `docs/safety/` (when added).
+
+## Release gate (spec §44) — assessment
+
+The **initial full SIL release gate is NOT met** and no release tag was created:
+- met: portable firmware/transport, fake HAL, watchdog/fault tests, closed-loop SIL, mission
+  orchestration, safety gating, deterministic fault injection, diagnostics, measured CPU tests,
+  four animations/figures from actual runs, README, secret scan, incremental pushes;
+- not met: ROS 2 Jazzy workspace (ros2_control, EKF, Nav2) built and tested; Jenkins executed;
+  ESP32 cross-compile. The hero animation is a host-SIL run, not a Nav2/Gazebo run.
+
+## Session-end evidence (2026-11-28)
+
+| Item | Result |
+|---|---|
+| Branch / remote | `develop` on `M-amir1998/RoboSystemOps`, each milestone pushed and remote SHA verified |
+| C/C++ tests | 232/232 (MSVC 19.50 Release, ASan, Clang 20.1.8 strict) |
+| Python tests | 117 passed (incl. SIL gate, determinism check) |
+| SIL fault matrix | 17/17 scenarios PASS (`docs/testing/fault_matrix.md`) |
+| Static analysis | clang-tidy 0 findings, clang-format/ruff clean |
+| Fuzzing | libFuzzer 6.0 M execs / 121 s on the decoder, 0 crashes |
+| Secret scan | gitleaks 8.30.1 tree + history clean before every push |
+| Resources | project footprint < 1 GB; C: free fluctuated 6.4–19.7 GB from external causes |

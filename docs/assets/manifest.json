@@ -1,0 +1,46 @@
+{
+  "generated_by": "python -m robosystemops_viz.render <runs> docs/assets",
+  "label": "host SIL",
+  "assets": [
+    {
+      "file": "hero_mission.gif",
+      "scenario": "hero_mission",
+      "note": "101 frames, 2 s sim per frame",
+      "bytes": 1015623,
+      "trace_sha256": "4d478dd9cfb8a2d82c3c146fb4bb09a3691fdd7a263a30573422e71399eca36c",
+      "git_sha": "4b196e8c16e5aa57228537d62e38f3a2a6bd9b84",
+      "seed": 42,
+      "limitations": "deterministic SIL plant; navigation and localization stand-ins"
+    },
+    {
+      "file": "dynamic_obstacle.gif",
+      "scenario": "dynamic_obstacle",
+      "note": "105 frames",
+      "bytes": 1107361,
+      "trace_sha256": "59a070ea26dfc735cc10f9432f712ed2c6d3e1a2854608a975689c733651d9f7",
+      "git_sha": "4b196e8c16e5aa57228537d62e38f3a2a6bd9b84",
+      "seed": 42,
+      "limitations": "deterministic SIL plant; navigation and localization stand-ins"
+    },
+    {
+      "file": "watchdog_fault.png",
+      "scenario": "mcu_link_loss",
+      "note": "window 25-40 s",
+      "bytes": 28654,
+      "trace_sha256": "97e17dcfc04dc3bfa94121eca388c3da3ac8844153cdb1b79fd404b2e5659236",
+      "git_sha": "4b196e8c16e5aa57228537d62e38f3a2a6bd9b84",
+      "seed": 42,
+      "limitations": "deterministic SIL plant; navigation and localization stand-ins"
+    },
+    {
+      "file": "odometry_drift.png",
+      "scenario": "nominal_mission",
+      "note": "full run",
+      "bytes": 32491,
+      "trace_sha256": "be5209f4df82421a16428b23ef6f6c28f84fcadc46e012590a422eda1ca86b93",
+      "git_sha": "4b196e8c16e5aa57228537d62e38f3a2a6bd9b84",
+      "seed": 42,
+      "limitations": "deterministic SIL plant; navigation and localization stand-ins"
+    }
+  ]
+}

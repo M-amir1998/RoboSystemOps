@@ -11,10 +11,10 @@ a ±40 ms sampling resolution.
 
 | Provenance | |
 |---|---|
-| git SHA | `b825bf513206` (dirty tree) |
+| git SHA | `4b196e8c16e5` (dirty tree) |
 | toolchain | cl.exe Release (`host-release`) |
 | OS | Windows 11 (AMD64) |
-| started (UTC) | 2026-11-28T10:21:57+00:00 |
+| started (UTC) | 2026-11-28T14:22:18+00:00 |
 
 | Scenario | Result | Checks | Drive disabled after (s) | Stopped after (s) | Detection (s) | Missions | Notes |
 |---|---|---|---|---|---|---|---|
