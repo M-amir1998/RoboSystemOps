@@ -23,5 +23,6 @@ if(RSO_BUILD_TESTS)
   include(RsoGoogleTest)
 endif()
 
+add_subdirectory(protocol)
 add_subdirectory(firmware)
 add_subdirectory(sim)

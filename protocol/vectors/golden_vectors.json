@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "protocol_version": 1,
+  "crc32c_check": {
+    "input_ascii": "123456789",
+    "crc": 3808858755
+  },
+  "cobs": [
+    {
+      "decoded": "",
+      "encoded": "01"
+    },
+    {
+      "decoded": "00",
+      "encoded": "0101"
+    },
+    {
+      "decoded": "0000",
+      "encoded": "010101"
+    },
+    {
+      "decoded": "001100",
+      "encoded": "01021101"
+    },
+    {
+      "decoded": "11220033",
+      "encoded": "0311220233"
+    },
+    {
+      "decoded": "11223344",
+      "encoded": "0511223344"
+    },
+    {
+      "decoded": "11000000",
+      "encoded": "0211010101"
+    },
+    {
+      "decoded": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe",
+      "encoded": "ff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe01"
+    },
+    {
+      "decoded": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe",
+      "encoded": "01ff0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe01"
+    }
+  ],
+  "messages": [
+    {
+      "name": "HELLO",
+      "type": 1,
+      "seq": 1,
+      "fields": {
+        "host_nonce": 305419896,
+        "version": 1
+      },
+      "frame": "040101010b0578563412013455a4cd00"
+    },
+    {
+      "name": "ARM",
+      "type": 2,
+      "seq": 2,
+      "fields": {
+        "session_id": 3735928559
+      },
+      "frame": "040102020a04efbeadde91be79e400"
+    },
+    {
+      "name": "DISARM",
+      "type": 3,
+      "seq": 3,
+      "fields": {
+        "session_id": 0
+      },
+      "frame": "040103030204010101056af2dfcc00"
+    },
+    {
+      "name": "CLEAR_FAULTS",
+      "type": 4,
+      "seq": 4,
+      "fields": {
+        "session_id": 16909060
+      },
+      "frame": "040104040a04040302018a05416f00"
+    },
+    {
+      "name": "ESTOP",
+      "type": 5,
+      "seq": 5,
+      "fields": {
+        "reason": 2
+      },
+      "frame": "0401050507010244b5b03400"
+    },
+    {
+      "name": "WHEEL_CMD",
+      "type": 16,
+      "seq": 65535,
+      "fields": {
+        "session_id": 3735928559,
+        "left_mrad_s": 12000,
+        "right_mrad_s": -12000,
+        "ttl_ms": 150
+      },
+      "frame": "0c0110ffff0eefbeaddee02e010620d1ffff960596fc311800"
+    },
+    {
+      "name": "WHEEL_CMD",
+      "type": 16,
+      "seq": 0,
+      "fields": {
+        "session_id": 0,
+        "left_mrad_s": 0,
+        "right_mrad_s": 0,
+        "ttl_ms": 0
+      },
+      "frame": "03011001020e0101010101010101010101010105e60ab19c00"
+    },
+    {
+      "name": "HEARTBEAT",
+      "type": 17,
+      "seq": 32768,
+      "fields": {
+        "session_id": 3735928559,
+        "host_time_ms": 4294967295
+      },
+      "frame": "0301110f8008efbeaddeffffffffb7c20d0200"
+    },
+    {
+      "name": "CONFIG_SET",
+      "type": 32,
+      "seq": 100,
+      "fields": {
+        "session_id": 7,
+        "command_timeout_ms": 250,
+        "max_wheel_mrad_s": 10000
+      },
+      "frame": "04012064030a07010102fa0310270105915a0f3500"
+    },
+    {
+      "name": "HELLO_ACK",
+      "type": 129,
+      "seq": 1,
+      "fields": {
+        "session_id": 3405705229,
+        "host_nonce": 305419896,
+        "proto_version": 1,
+        "fw_major": 0,
+        "fw_minor": 1,
+        "fw_patch": 0,
+        "command_timeout_ms": 250,
+        "max_wheel_mrad_s": 12000,
+        "control_period_us": 5000
+      },
+      "frame": "040181010b140df0feca7856341201020102fa03e02e0107881364b047ef00"
+    },
+    {
+      "name": "ACK",
+      "type": 130,
+      "seq": 2,
+      "fields": {
+        "acked_type": 2,
+        "acked_seq": 2,
+        "result": 0
+      },
+      "frame": "040182020404020201056d44e92900"
+    },
+    {
+      "name": "TELEMETRY",
+      "type": 144,
+      "seq": 40000,
+      "fields": {
+        "fw_time_ms": 123456,
+        "state": 3,
+        "last_stop_reason": 0,
+        "fault_flags": 5,
+        "left_pos_ticks": -2147483648,
+        "right_pos_ticks": 2147483647,
+        "left_vel_mrad_s": -1,
+        "right_vel_mrad_s": 8000,
+        "left_duty_permille": -950,
+        "right_duty_permille": 950,
+        "last_cmd_seq": 65535,
+        "cmd_age_ms": 20
+      },
+      "frame": "090190409c2240e2010203020501010101010c80ffffff7fffffffff401f01084afcb603ffff1405a255e24c00"
+    },
+    {
+      "name": "DIAG",
+      "type": 145,
+      "seq": 7,
+      "fields": {
+        "rx_packets": 1000,
+        "rx_crc_errors": 3,
+        "rx_framing_errors": 2,
+        "rx_rejected": 1,
+        "watchdog_trips": 1,
+        "loop_overruns": 0,
+        "max_loop_us": 812,
+        "tx_dropped": 0
+      },
+      "frame": "040191070418e8030102030101020201010201010102010101032c030105c14e273000"
+    },
+    {
+      "name": "FAULT_EVENT",
+      "type": 146,
+      "seq": 9,
+      "fields": {
+        "fw_time_ms": 77,
+        "state": 6,
+        "fault_flags": 2147483649,
+        "fault_code": 31
+      },
+      "frame": "04019209030a4d01010306010107801f9585af1700"
+    }
+  ],
+  "invalid_frames": [
+    {
+      "case": "crc_mismatch",
+      "expect": "RSO_DEC_ERR_CRC",
+      "frame": "04011001030e01010102640101069cffffff9605a1c6e72d00"
+    },
+    {
+      "case": "short_packet",
+      "expect": "RSO_DEC_ERR_SHORT",
+      "frame": "04011001010100"
+    },
+    {
+      "case": "bad_version",
+      "expect": "RSO_DEC_ERR_VERSION",
+      "frame": "04021001030e01010102640101069cffffff9605786546e300"
+    },
+    {
+      "case": "length_field_mismatch",
+      "expect": "RSO_DEC_ERR_LENGTH",
+      "frame": "04011001030a01010102640101069cffffff9605554430b600"
+    },
+    {
+      "case": "oversize_payload",
+      "expect": "RSO_DEC_ERR_OVERSIZE",
+      "frame": "0401100137310102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30310eb5593e00"
+    },
+    {
+      "case": "cobs_overrun",
+      "expect": "RSO_DEC_ERR_COBS",
+      "frame": "05112200"
+    }
+  ]
+}

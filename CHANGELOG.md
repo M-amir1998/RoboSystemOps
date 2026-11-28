@@ -25,6 +25,17 @@ No release has been tagged yet.
 - Simulation: deterministic PRNG, first-order wheel drive plant with fault hooks, step-response
   metrics; closed-loop tests of the real firmware wheel channel.
 
+- Wire protocol v1 (`protocol/`, C11): COBS framing with 0x00 delimiter, CRC-32C, bounded
+  byte-at-a-time decoder with resynchronization and per-error statistics, RFC 1982 sequence
+  comparison, 13 fixed-size fixed-point message types with explicit little-endian codecs.
+  Independent Python reference implementation, generated golden vectors (JSON + C++ include),
+  deterministic mutation fuzz test and an optional libFuzzer target (`host-fuzz` preset).
+  Specification in `docs/interfaces/wire_protocol.md`.
+
 ### Fixed
+- Build helper: on Windows the merged environment could hold both `PATH` and `Path`, which made
+  the child process PATH undefined. Variables are now merged case-insensitively. The MSVC
+  environment cache stores only the variables vcvars changes, never unrelated (possibly secret)
+  ones.
 - `PROJECT_STATUS.md` from the bootstrap commit contained double-encoded UTF-8 (a PowerShell
   round-trip); repaired, and `repo-check` now rejects mojibake and UTF-8 BOMs.

@@ -52,8 +52,22 @@ def firmware_params_header(p: dict) -> str:
     return "\n".join(lines)
 
 
+def _golden_json(params: dict) -> str:
+    from robosystemops import golden
+
+    return golden.vectors_json(params)
+
+
+def _golden_cpp(params: dict) -> str:
+    from robosystemops import golden
+
+    return golden.vectors_cpp(params)
+
+
 GENERATORS: dict[Path, Callable[[dict], str]] = {
     FIRMWARE_PARAMS_REL: firmware_params_header,
+    Path("protocol") / "vectors" / "golden_vectors.json": _golden_json,
+    Path("protocol") / "tests" / "golden_vectors.inc": _golden_cpp,
 }
 
 

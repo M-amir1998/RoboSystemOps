@@ -47,7 +47,7 @@ def _build_parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--preset",
         default="host-debug",
-        choices=["host-debug", "host-release", "host-asan", "host-clang"],
+        choices=["host-debug", "host-release", "host-asan", "host-clang", "host-fuzz"],
     )
     build.add_argument("--test", action="store_true", help="run ctest after building")
     build.add_argument("--configure-only", action="store_true")

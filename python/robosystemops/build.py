@@ -16,7 +16,7 @@ from pathlib import Path
 from robosystemops.paths import repo_root
 from robosystemops.storage import ensure_disk_headroom
 
-PRESETS = ("host-debug", "host-release", "host-asan", "host-clang")
+PRESETS = ("host-debug", "host-release", "host-asan", "host-clang", "host-fuzz")
 
 
 def _vswhere() -> Path | None:
@@ -78,21 +78,38 @@ def msvc_env(root: Path) -> dict[str, str] | None:
     return env
 
 
+def merge_env(base: dict[str, str], overlay: dict[str, str]) -> dict[str, str]:
+    """Overlay environment variables. On Windows names are case-insensitive: vcvars reports
+    `Path` while os.environ uses `PATH`; keeping both would make the child's PATH undefined."""
+    if os.name != "nt":
+        return {**base, **overlay}
+    merged = {k.upper(): v for k, v in base.items()}
+    merged.update({k.upper(): v for k, v in overlay.items()})
+    return merged
+
+
+def prepend_path(env: dict[str, str], directory: str) -> None:
+    env["PATH"] = directory + os.pathsep + env.get("PATH", "")
+
+
 def build_env(root: Path) -> dict[str, str]:
-    env = dict(os.environ)
+    env = merge_env(dict(os.environ), {})
     if os.name == "nt":
         msvc = msvc_env(root)
         if msvc is None:
             raise RuntimeError("MSVC (vcvars64.bat) not found; install VS Build Tools with C++")
-        env.update(msvc)
+        env = merge_env(env, msvc)
         # VS Build Tools bundle LLVM (clang, clang-format, clang-tidy); expose it for the
-        # host-clang preset and the lint commands.
-        llvm = msvc.get("llvmX64")
+        # host-clang preset and the lint commands, plus its sanitizer/fuzzer runtime DLLs so
+        # they take precedence over MSVC's same-named ASan runtime.
+        llvm = env.get("LLVMX64")
         if llvm and Path(llvm).is_dir():
-            env["PATH"] = llvm + os.pathsep + env.get("PATH", "")
+            prepend_path(env, llvm)
+            for runtime in sorted(Path(llvm).parent.glob("lib/clang/*/lib/windows")):
+                prepend_path(env, str(runtime))
     scripts = root / ".venv" / ("Scripts" if os.name == "nt" else "bin")
     if scripts.is_dir():
-        env["PATH"] = str(scripts) + os.pathsep + env.get("PATH", "")
+        prepend_path(env, str(scripts))
     return env
 
 

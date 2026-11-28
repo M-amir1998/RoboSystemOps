@@ -17,13 +17,18 @@
      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "RSO_SANITIZE": "ON"}},
     {"name": "host-clang", "inherits": "base", "displayName": "Host Clang (GNU-style warnings)",
      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "CMAKE_C_COMPILER": "clang",
-                        "CMAKE_CXX_COMPILER": "clang++"}}
+                        "CMAKE_CXX_COMPILER": "clang++"}},
+    {"name": "host-fuzz", "inherits": "base", "displayName": "libFuzzer targets (Clang)",
+     "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "CMAKE_C_COMPILER": "clang",
+                        "CMAKE_CXX_COMPILER": "clang++", "RSO_FUZZ": "ON",
+                        "RSO_BUILD_TESTS": "OFF"}}
   ],
   "buildPresets": [
     {"name": "host-debug", "configurePreset": "host-debug", "jobs": 2},
     {"name": "host-release", "configurePreset": "host-release", "jobs": 2},
     {"name": "host-asan", "configurePreset": "host-asan", "jobs": 2},
-    {"name": "host-clang", "configurePreset": "host-clang", "jobs": 2}
+    {"name": "host-clang", "configurePreset": "host-clang", "jobs": 2},
+    {"name": "host-fuzz", "configurePreset": "host-fuzz", "jobs": 2}
   ],
   "testPresets": [
     {"name": "host-debug", "configurePreset": "host-debug",
