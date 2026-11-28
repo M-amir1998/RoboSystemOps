@@ -19,3 +19,17 @@ dependency.
 | NumPy | ≥ 1.26 (verified 2.3.5) | BSD-3-Clause | optional (reports/rendering) | PyPI |
 | Matplotlib | ≥ 3.8 (verified 3.10.7) | Matplotlib (PSF-style) | optional (rendering) | PyPI |
 | Pillow | ≥ 10.0 (verified 12.0.0) | MIT-CMU | optional (rendering) | PyPI |
+
+## ROS 2 / container layer (used, not redistributed)
+
+| Component | Version | License | Role | Source |
+|---|---|---|---|---|
+| `ros:jazzy-ros-base` image | digest `sha256:5147d3ae…bad6` (Ubuntu 24.04) | various (Apache-2.0 / BSD for ROS core) | dev/CI container base | Docker Hub official image |
+| ROS 2 Jazzy rclcpp / rclpy | 28.1.23 / Jazzy | Apache-2.0 | linked by `rs_hardware`, `rs_autonomy`; tests | apt (packages.ros.org) |
+| ros2_control / hardware_interface | 4.50.0 | Apache-2.0 | linked by `rs_hardware` | apt |
+| ros2_controllers (diff_drive_controller) | 4.43.1 | Apache-2.0 | runtime | apt |
+| navigation2 | 1.3.14 | Apache-2.0 (some packages BSD/LGPL; see upstream) | runtime | apt |
+| robot_localization | 3.8.4 | BSD-3-Clause | runtime | apt |
+| slam_toolbox | 2.8.5 | LGPL-2.1 | installed in the image, not used yet | apt |
+| `ubuntu:24.04` image | digest `sha256:562111b8…9e6b` | various | CPU image base (not built) | Docker Hub official image |
+| ESP-IDF | v6.1.1 (target, not installed) | Apache-2.0 | ESP32-S3 build (planned) | Espressif |

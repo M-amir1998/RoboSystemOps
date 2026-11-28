@@ -76,6 +76,7 @@ No release has been tagged yet.
   HAL on PCNT/MCPWM/UART/ADC, RX task + 200 Hz control task with the task watchdog.
 - Hardware requirements (`docs/hardware/bom.md`), bring-up checklist (`docs/hardware/bringup.md`,
   never executed) and the SIL operations runbook (`docs/operations/runbook.md`).
+- README, dependencies, status and next steps updated for the ROS 2 layer.
 
 ### Fixed
 - CPU Dockerfile: base pinned by digest; uses the image's existing UID-1000 `ubuntu` user.
