@@ -109,7 +109,8 @@ The **initial full SIL release gate is NOT met** and no release tag was created:
 | ROS 2 Jazzy | 5 packages; 4 launch tests pass (SIL drive, mock bringup, Nav2 goal, mission + E-stop) from a clean build volume |
 | Python tests | 126 passed (incl. SIL gate, determinism check, generated-artifact drift, Nav2 config checks) |
 | SIL fault matrix | 17/17 scenarios PASS (`docs/testing/fault_matrix.md`); benchmark 15/15 seeded runs |
-| Static analysis | clang-tidy 0 findings, clang-format/ruff clean |
+| Static analysis | see the session-end row below; clang-format/ruff clean |
 | Fuzzing | libFuzzer 6.0 M execs / 121 s on the decoder, 0 crashes |
 | Secret scan | gitleaks 8.30.1 tree + history clean before every push |
-| Resources | project footprint < 1 GB outside Docker; Docker images/volume/build cache created for ROS removed at session end (see below) |
+| Resources | project footprint < 1 GB outside Docker. At session end the Docker data this session created was removed by name: images `rso/ros-jazzy-dev:local` (5.13 GB) and `ros:jazzy-ros-base`, volume `rso_build`, and the build cache (4.12 GB, all entries from this session's image build). That is about 9.7 GB inside Docker's data disk. C: free space did not change (60.30 GB before and after), because the Docker Desktop disk image does not shrink by itself. Pre-existing volumes (two anonymous volumes from 13–14 Nov, four `supabase_*`) were left untouched |
+| Static analysis (re-run at session end) | clang-tidy 25 sources, 0 findings, after fixing 19 findings that had accumulated in `host/` and `sim/` (`performance-enum-size` disabled for the C11 headers); 232/232 on host-release, host-asan and host-clang; 17/17 scenarios; pytest 126. These last fixes (defensive optional checks, no allocation in `convex_overlap`) were not re-run through the ROS stage, because the images had already been removed |

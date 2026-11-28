@@ -102,8 +102,8 @@ bool separated_on_axes(const A& p, const B& q, const A& axes_src) noexcept {
 }
 
 bool convex_overlap(const std::vector<Vec2>& poly, const std::array<Vec2, 4>& box) noexcept {
-  const std::vector<Vec2> b(box.begin(), box.end());
-  return !separated_on_axes(poly, b, poly) && !separated_on_axes(b, poly, b);
+  // No copy of the box: an allocation here could throw from a noexcept function.
+  return !separated_on_axes(poly, box, poly) && !separated_on_axes(box, poly, box);
 }
 
 double point_segment_distance(Vec2 p, Vec2 a, Vec2 b) noexcept {

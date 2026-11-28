@@ -132,6 +132,7 @@ void MissionManager::finish(SteadyTime now, MissionState st, MissionError err, s
 }
 
 void MissionManager::start_waypoint(SteadyTime now) {
+  if (!active_ || !active_mission_) return;
   const auto& wp = active_mission_->waypoints[active_->waypoint_index];
   active_->state = MissionState::kNavigating;
   waypoint_started_ = now;
@@ -156,6 +157,7 @@ Twist2D MissionManager::update(SteadyTime now, const Pose2D& pose, bool motion_a
     active_->started = now;
     start_waypoint(now);
   }
+  if (!active_) return cmd;
 
   if (active_->state == MissionState::kDwelling) {
     if (now >= dwell_until_) {

@@ -47,8 +47,11 @@ void load_world(const json& w, SilConfig& cfg) {
   for (const auto& e : w.at("roadmap").at("edges")) {
     const auto a = e.at(0).get<std::string>();
     const auto b = e.at(1).get<std::string>();
-    if (!index.count(a) || !index.count(b))
-      throw std::runtime_error("roadmap edge to unknown node " + a + "-" + b);
+    if (!index.count(a) || !index.count(b)) {
+      std::string msg = "roadmap edge to unknown node ";
+      msg.append(a).append("-").append(b);
+      throw std::runtime_error(msg);
+    }
     cfg.roadmap_edges.push_back(RoadmapEdge{index[a], index[b]});
   }
 }
@@ -94,7 +97,7 @@ SilConfig load_scenario(const std::filesystem::path& scenario_file) {
     cfg.world.add_dynamic(std::move(o));
   }
 
-  const json start = j.at("start");
+  const json& start = j.at("start");
   if (start.contains("station")) {
     const Station* s = cfg.world.station(start.at("station").get<std::string>());
     if (!s) throw std::runtime_error("unknown start station");

@@ -80,6 +80,8 @@ No release has been tagged yet.
 
 ### Fixed
 - CPU Dockerfile: base pinned by digest; uses the image's existing UID-1000 `ubuntu` user.
+- clang-tidy clean again (19 findings): checked optional access in the mission manager, no
+  allocation in the noexcept `convex_overlap`, narrower loop bound, explicit snprintf discard.
 - GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).
 - FetchContent no longer writes into the source tree when the repository is mounted read-only.
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the

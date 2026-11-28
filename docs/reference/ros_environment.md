@@ -35,3 +35,8 @@ Cleanup at the end of the session (as the user requested) removes only what this
 by name: `docker rmi rso/ros-jazzy-dev:local ros:jazzy-ros-base` and `docker volume rm rso_build`,
 plus the build cache (`docker builder prune`, which is daemon-wide). `docker system prune` and
 `docker volume prune` are not used: the daemon also holds data that does not belong to this project.
+
+Result on 2026-11-28: about 9.7 GB freed inside Docker's data disk (images 5.16 GB, build cache
+4.12 GB, `rso_build` about 0.4 GB). Free space on the Windows drive was unchanged, because the
+Docker Desktop disk image is not compacted automatically. Rebuild when needed with
+`deployment/ci/ros_stage.sh --clean`.

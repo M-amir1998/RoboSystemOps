@@ -13,8 +13,11 @@ Checks: >
   misc-redundant-expression,
   misc-misplaced-const,
   -bugprone-easily-swappable-parameters,
-  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
-# The last exclusion: C11 Annex K (memcpy_s, ...) is optional and absent from newlib/ESP-IDF, so
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -performance-enum-size
+# performance-enum-size: the firmware/protocol headers are C11, where an enum cannot declare a
+# smaller underlying type; wire sizes are fixed by explicit uint8_t fields, not by enum types.
+# DeprecatedOrUnsafeBufferHandling: C11 Annex K (memcpy_s, ...) is optional and absent from newlib/ESP-IDF, so
 # portable firmware cannot use it; every memcpy/memmove call site bounds-checks explicitly.
 WarningsAsErrors: '*'
 HeaderFilterRegex: '(firmware|protocol|host|sim)[\\/].*'
