@@ -1,0 +1,6 @@
+<library path="rs_hardware">
+  <class name="rs_hardware/RsoSilSystem" type="rs_hardware::RsoSilSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Closed-loop SIL: transport client + wire protocol + real firmware core + plant.</description>
+  </class>
+</library>

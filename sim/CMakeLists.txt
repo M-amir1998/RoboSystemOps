@@ -17,9 +17,12 @@ add_library(rso_sil_core STATIC src/scenario.cpp src/sil_runner.cpp)
 target_link_libraries(rso_sil_core PUBLIC rso_sim rso_host rso_fw_core PRIVATE nlohmann_json::nlohmann_json)
 rso_strict_policy(rso_sil_core)
 
-add_executable(rso_sil apps/rso_sil.cpp)
-target_link_libraries(rso_sil PRIVATE rso_sil_core)
-rso_strict_policy(rso_sil)
+option(RSO_BUILD_SIL_APP "Build the rso_sil command-line runner" ON)
+if(RSO_BUILD_SIL_APP)
+  add_executable(rso_sil apps/rso_sil.cpp)
+  target_link_libraries(rso_sil PRIVATE rso_sil_core)
+  rso_strict_policy(rso_sil)
+endif()
 
 if(RSO_BUILD_TESTS)
   rso_add_gtest(rso_sim_tests

@@ -52,7 +52,8 @@
 | 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
 | 15 | Motion graphics + README from recorded SIL runs | VERIFIED (host SIL) | `docs/assets/manifest.json` (trace SHA-256, git SHA, seed per asset) |
 | 14 | Jenkinsfile, Dockerfile | IMPLEMENTED_NOT_RUN | no Jenkins server / Docker build on this host |
-| 11–13 | ROS 2 packages (beyond rs_description), Gazebo, ESP32 target | BLOCKED / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
+| 11a | ROS 2 Jazzy (container): `rs_hardware/RsoSilSystem` ros2_control SystemInterface (real firmware core + wire protocol + plant), generated controller config, SIL launch + launch test | VERIFIED (ROS 2 Jazzy container) | `colcon test`: launch test passes, odometry within 2 mm of truth, link-cut stop; GCC 13 Release + ASan/UBSan 232/232 |
+| 11b–13 | Nav2/EKF/AMCL profiles, mission/safety ROS nodes, Gazebo, ESP32 target | IN PROGRESS / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
 | 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
 | 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
 | 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
@@ -65,8 +66,8 @@
 |---|---|
 | 1. Host unit tests with fake clock/HAL | VERIFIED |
 | 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | VERIFIED: full robot host SIL, 17 scenarios |
-| 3. ROS mock bringup | BLOCKED (no ROS 2 Jazzy; disk reserve) |
-| 4. ROS + plant SIL | BLOCKED (no ROS 2 Jazzy; disk reserve) |
+| 3. ROS mock bringup | VERIFIED via the SIL backend (stronger than mock) |
+| 4. ROS + plant SIL | VERIFIED: ros2_control drive + firmware + plant (navigation pending) |
 | 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
 | 6. Cross-compiled MCU firmware | BLOCKED (no ESP-IDF toolchain; disk reserve) |
 | 7. MCU bench test / HIL | BLOCKED (no hardware) |
