@@ -1,0 +1,13 @@
+# Ordered multi-station mission (rso_mission_node). Stations are names from the site table.
+string mission_id
+string[] stations
+float64 dwell_s
+---
+string state             # COMPLETED, CANCELED, FAILED or REJECTED
+string error             # NONE, NAVIGATION_NO_PATH, NAVIGATION_BLOCKED, WAYPOINT_TIMEOUT, SAFETY_ABORT, CANCELED, or a rejection reason
+uint32 waypoints_reached
+---
+string state
+uint32 waypoint_index
+uint32 waypoint_count
+string station

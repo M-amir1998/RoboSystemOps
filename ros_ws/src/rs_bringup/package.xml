@@ -9,6 +9,8 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>rs_description</exec_depend>
   <exec_depend>rs_hardware</exec_depend>
+  <exec_depend>rs_autonomy</exec_depend>
+  <exec_depend>rs_interfaces</exec_depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>diff_drive_controller</exec_depend>
   <exec_depend>joint_state_broadcaster</exec_depend>
@@ -36,6 +38,7 @@
   <test_depend>lifecycle_msgs</test_depend>
   <test_depend>action_msgs</test_depend>
   <test_depend>controller_manager_msgs</test_depend>
+  <test_depend>std_srvs</test_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

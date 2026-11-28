@@ -2,6 +2,7 @@
 wire protocol -> real firmware core -> plant) + joint_state_broadcaster + diff_drive_controller.
 
 ros2 launch rs_bringup sil.launch.py [scenario:=<file.json>] [hardware:=sil|mock]
+    [auto_arm:=true|false]
 """
 
 from launch import LaunchDescription
@@ -28,6 +29,8 @@ def generate_launch_description():
                 hardware,
                 " sil_scenario:=",
                 scenario,
+                " auto_arm:=",
+                LaunchConfiguration("auto_arm"),
             ]
         ),
         value_type=str,
@@ -52,6 +55,8 @@ def generate_launch_description():
                 default_value=PathJoinSubstitution([bringup, "scenarios", "nominal_mission.json"]),
             ),
             DeclareLaunchArgument("hardware", default_value="sil"),
+            # false: the firmware stays DISARMED until the host safety supervisor arms it
+            DeclareLaunchArgument("auto_arm", default_value="true"),
             Node(
                 package="robot_state_publisher",
                 executable="robot_state_publisher",

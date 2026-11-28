@@ -1,6 +1,7 @@
 #include "rs_hardware/sil_system.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <functional>
 #include <limits>
@@ -68,6 +69,13 @@ CallbackReturn RsoSilSystem::on_init(
   }
   joint_[0] = param("left_joint", "left_wheel_joint");
   joint_[1] = param("right_joint", "right_wheel_joint");
+  {
+    // xacro renders boolean-looking values as Python literals ("False"), so compare loosely.
+    std::string v = param("auto_arm", "true");
+    std::transform(v.begin(), v.end(), v.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    auto_arm_ = !(v == "false" || v == "0" || v == "no");
+  }
   try {
     cfg_ = rso::sim::load_scenario(param("scenario_file", ""));
   } catch (const std::exception& e) {
@@ -121,6 +129,18 @@ CallbackReturn RsoSilSystem::on_configure(const rclcpp_lifecycle::State&) {
     fault_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
         "sim/fault/link_disconnect", 10,
         [this](const std_msgs::msg::Bool& m) { link_cut_.store(m.data); });
+    status_pub_ = node_->create_publisher<rs_interfaces::msg::FirmwareStatus>("rso/hw/status", 10);
+    request_sub_ = node_->create_subscription<std_msgs::msg::UInt8>(
+        "rso/hw/request", 10, [this](const std_msgs::msg::UInt8& m) {
+          const auto t = m.data;
+          if (t != RSO_MSG_ARM && t != RSO_MSG_DISARM && t != RSO_MSG_CLEAR_FAULTS &&
+              t != RSO_MSG_ESTOP) {
+            RCLCPP_WARN(get_logger(), "ignoring request type 0x%02x", t);
+            return;
+          }
+          const std::lock_guard<std::mutex> lock(request_mu_);
+          if (requests_.size() < 16) requests_.push_back(t);
+        });
   }
   for (const auto& j : info_.joints) {
     set_state(j.name + "/" + hardware_interface::HW_IF_POSITION, 0.0);
@@ -136,6 +156,10 @@ CallbackReturn RsoSilSystem::on_configure(const rclcpp_lifecycle::State&) {
 }
 
 CallbackReturn RsoSilSystem::on_activate(const rclcpp_lifecycle::State&) {
+  if (!auto_arm_) {
+    RCLCPP_INFO(get_logger(), "active, firmware DISARMED: the host supervisor grants authority");
+    return CallbackReturn::SUCCESS;
+  }
   // Activation = explicit ARM of the firmware (motion authority). It fails closed.
   client_->request(RSO_MSG_ARM, rso::host::SteadyTime{std::chrono::microseconds(sim_us_)});
   if (!step_until(1.0, [this] { return fw_state_reported() == RSO_FW_ACTIVE; })) {
@@ -207,7 +231,21 @@ void RsoSilSystem::step_sim(double seconds) {
   }
 }
 
+void RsoSilSystem::apply_requests() {
+  std::deque<std::uint8_t> pending;
+  {
+    const std::lock_guard<std::mutex> lock(request_mu_);
+    pending.swap(requests_);
+  }
+  for (const auto t : pending) {
+    const auto seq = client_->request(static_cast<rso_msg_type_t>(t),
+                                      rso::host::SteadyTime{std::chrono::microseconds(sim_us_)});
+    RCLCPP_INFO(get_logger(), "supervisor request 0x%02x %s", t, seq ? "sent" : "NOT sent");
+  }
+}
+
 return_type RsoSilSystem::read(const rclcpp::Time&, const rclcpp::Duration& period) {
+  apply_requests();
   step_sim(std::min(period.seconds(), 0.1));
   set_state(joint_[0] + "/" + hardware_interface::HW_IF_POSITION, pos_rad_[0]);
   set_state(joint_[0] + "/" + hardware_interface::HW_IF_VELOCITY, vel_rad_s_[0]);
@@ -273,6 +311,18 @@ void RsoSilSystem::publish_sensors() {
     m.angular_velocity_covariance[8] = 4e-6;
     m.linear_acceleration_covariance[0] = -1.0;
     imu_pub_->publish(m);
+  }
+  if (status_pub_) {
+    const auto& st = client_->status();
+    rs_interfaces::msg::FirmwareStatus fs;
+    fs.stamp = stamp;
+    fs.link_state = static_cast<std::uint8_t>(st.state);
+    fs.telemetry_fresh = st.telemetry_fresh;
+    fs.fw_state = fw_state_reported();
+    fs.fw_faults = st.telemetry ? st.telemetry->fault_flags : 0u;
+    fs.session_id = st.session_id;
+    fs.link_losses = st.counters.link_losses;
+    status_pub_->publish(fs);
   }
   if (sim_s_ >= next_diag_s_) {
     next_diag_s_ = sim_s_ + 0.5;

@@ -61,6 +61,12 @@ No release has been tagged yet.
   world (`robosystemops gen`), robot_localization EKF, AMCL, NavFn + Regulated Pure Pursuit with
   stamped velocity output; NavigateToPose launch test judged on ground truth; mock-backend
   bringup test; configuration cross-checked against `robot.yaml` by the Python suite.
+- Safety-gated ROS command path: `rs_interfaces` (FirmwareStatus, SafetyStatus, ExecuteMission),
+  `rs_autonomy` with `rso_safety_node` (host supervisor + arbiter + protective field; the only
+  `/diff_drive_controller/cmd_vel` publisher) and `rso_mission_node` (host MissionManager over Nav2
+  NavigateToPose). The SIL hardware gains `auto_arm:=false` so the supervisor owns ARM/DISARM/ESTOP.
+  `mission.launch.py` and an end-to-end launch test (mission completion, E-stop, no leaked goal).
+  Safety limits and the station table are generated from `robot.yaml` and the SIL world.
 
 ### Fixed
 - GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).

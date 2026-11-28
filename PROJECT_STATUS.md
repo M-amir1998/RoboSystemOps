@@ -41,8 +41,10 @@
    (`configs/resource_budgets.yaml`, chosen with a ≤ 1 GB project footprint target).
 2. Work proceeds on the **portable host path**: firmware core, wire protocol, safety state machines,
    ROS-free host libraries and a deterministic closed-loop host SIL, all built with MSVC.
-3. ROS 2 / Nav2 / Gazebo integration stages are **BLOCKED** until an Ubuntu 24.04 + Jazzy environment
-   with ≥ 30 GB free disk is available. They will not be reported as complete.
+3. ROS 2 / Nav2 / Gazebo integration stages were **BLOCKED** at audit time. Later in the session the
+   user authorized Docker (unprivileged container, pinned `ros:jazzy-ros-base` digest), and the ROS 2
+   Jazzy stages 11a–11c were built and tested there (`docs/reference/ros_environment.md`). Gazebo and
+   ESP-IDF remain not provisioned.
 
 ## Milestones
 
@@ -54,7 +56,8 @@
 | 14 | Jenkinsfile, Dockerfile | IMPLEMENTED_NOT_RUN | no Jenkins server / Docker build on this host |
 | 11a | ROS 2 Jazzy (container): `rs_hardware/RsoSilSystem` ros2_control SystemInterface (real firmware core + wire protocol + plant), generated controller config, SIL launch + launch test | VERIFIED (ROS 2 Jazzy container) | `colcon test`: SIL drive launch test (odometry bounded at 0.15 m, 2 mm observed), link-cut stop, mock backend bringup; GCC 13 Release + ASan/UBSan 232/232 |
 | 11b | Nav2 SIL profile: generated occupancy map, robot_localization EKF (odom -> base_link), AMCL (map -> odom), NavFn + Regulated Pure Pursuit, stamped velocity output | VERIFIED (ROS 2 Jazzy container) | `test_nav_goal.py`: NavigateToPose dock -> pick_a SUCCEEDED (2/2 runs), truth 0.03-0.06 m from goal, AMCL 0.10-0.12 m from truth |
-| 11c–13 | mission/safety ROS nodes, SLAM Toolbox profile, Gazebo, ESP32 target | IN PROGRESS / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
+| 11c | `rs_interfaces`, `rs_autonomy`: `rso_safety_node` (supervisor + arbiter + protective field, sole `cmd_vel` publisher) and `rso_mission_node` (MissionManager over Nav2, `ExecuteMission` action); firmware DISARMED until operator ARM | VERIFIED (ROS 2 Jazzy container) | `test_mission_e2e.py` 3/3 runs: two-station mission COMPLETED; E-stop while moving stopped the robot in 0.22–0.33 s, mission SAFETY_ABORT, no Nav2 goal left executing |
+| 11d–13 | lifecycle-managed autonomy nodes + QoS tests, SLAM Toolbox profile, Gazebo, ESP32 target | PLANNED / BLOCKED | Gazebo and ESP-IDF not provisioned; ESP32 sources not written yet |
 | 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
 | 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
 | 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
@@ -68,7 +71,7 @@
 | 1. Host unit tests with fake clock/HAL | VERIFIED |
 | 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | VERIFIED: full robot host SIL, 17 scenarios |
 | 3. ROS mock bringup | VERIFIED: mock_components backend, controllers active (`test_mock_bringup.py`) |
-| 4. ROS + plant SIL | VERIFIED: ros2_control + firmware + plant; Nav2 + EKF + AMCL goal reached |
+| 4. ROS + plant SIL | VERIFIED: ros2_control + firmware + plant; Nav2 + EKF + AMCL; safety-gated missions and E-stop |
 | 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
 | 6. Cross-compiled MCU firmware | BLOCKED (no ESP-IDF toolchain; disk reserve) |
 | 7. MCU bench test / HIL | BLOCKED (no hardware) |
@@ -76,8 +79,8 @@
 
 ## Known limitations
 
-- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI);
-  GCC and Linux builds are not executed on this machine.
+- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI), and
+  with GCC 13.3 (Release with `-Werror`, ASan + UBSan) in the Ubuntu 24.04 container.
 - No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
 - Safety functions are educational and not certified; see `docs/safety/` (when added).
 
@@ -87,8 +90,10 @@ The **initial full SIL release gate is NOT met** and no release tag was created:
 - met: portable firmware/transport, fake HAL, watchdog/fault tests, closed-loop SIL, mission
   orchestration, safety gating, deterministic fault injection, diagnostics, measured CPU tests,
   four animations/figures from actual runs, README, secret scan, incremental pushes;
-- not met: ROS 2 Jazzy workspace (ros2_control, EKF, Nav2) built and tested; Jenkins executed;
-  ESP32 cross-compile. The hero animation is a host-SIL run, not a Nav2/Gazebo run.
+- met since the first assessment: ROS 2 Jazzy workspace (ros2_control, EKF, AMCL, Nav2, safety and
+  mission nodes) built and tested in a container;
+- not met: Jenkins executed; ESP32 cross-compile; Gazebo. The hero animation is a host-SIL run, not
+  a Nav2/Gazebo run.
 
 ## Session-end evidence (2026-11-28)
 

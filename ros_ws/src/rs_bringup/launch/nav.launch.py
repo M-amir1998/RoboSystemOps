@@ -62,11 +62,15 @@ def generate_launch_description():
                 "map", default_value=PathJoinSubstitution([bringup, "maps", "warehouse.yaml"])
             ),
             DeclareLaunchArgument("nav_cmd_topic", default_value="/diff_drive_controller/cmd_vel"),
+            DeclareLaunchArgument("auto_arm", default_value="true"),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     PathJoinSubstitution([bringup, "launch", "sil.launch.py"])
                 ),
-                launch_arguments={"scenario": LaunchConfiguration("scenario")}.items(),
+                launch_arguments={
+                    "scenario": LaunchConfiguration("scenario"),
+                    "auto_arm": LaunchConfiguration("auto_arm"),
+                }.items(),
             ),
             Node(
                 package="robot_localization",

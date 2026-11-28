@@ -9,11 +9,18 @@
 // (/sim/ground_truth) and firmware diagnostics (/diagnostics) from a node it adds to the
 // controller manager's executor. /sim/fault/link_disconnect (std_msgs/Bool) cuts the link to
 // inject faults. Fidelity limits: docs/architecture/sil_fidelity.md.
+//
+// Motion authority: with `auto_arm` (default) activation ARMs the firmware, which suits the plain
+// drive profile. With auto_arm=false the host safety supervisor owns ARM/DISARM/CLEAR/ESTOP:
+// requests arrive on /rso/hw/request (std_msgs/UInt8, rso_msg_type_t) and are applied in read(),
+// and /rso/hw/status (rs_interfaces/FirmwareStatus) reports the link every control cycle.
 #pragma once
 
 #include <atomic>
 #include <cstdint>
+#include <deque>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -24,6 +31,7 @@
 #include "nav_msgs/msg/odometry.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/state.hpp"
+#include "rs_interfaces/msg/firmware_status.hpp"
 #include "rso_fw/firmware.h"
 #include "rso_host/transport_client.hpp"
 #include "rso_sim/faulty_link.hpp"
@@ -31,6 +39,7 @@
 #include "sensor_msgs/msg/imu.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
 #include "std_msgs/msg/bool.hpp"
+#include "std_msgs/msg/u_int8.hpp"
 
 namespace rs_hardware {
 
@@ -68,6 +77,7 @@ class RsoSilSystem : public hardware_interface::SystemInterface {
   void step_sim(double seconds);
   bool step_until(double max_seconds, const std::function<bool()>& done);
   void publish_sensors();
+  void apply_requests();
   [[nodiscard]] std::uint8_t fw_state_reported() const;
 
   // Simulation (owned; no ROS inside).
@@ -99,7 +109,13 @@ class RsoSilSystem : public hardware_interface::SystemInterface {
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr truth_pub_;
   rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr diag_pub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr fault_sub_;
+  rclcpp::Publisher<rs_interfaces::msg::FirmwareStatus>::SharedPtr status_pub_;
+  rclcpp::Subscription<std_msgs::msg::UInt8>::SharedPtr request_sub_;
   std::atomic<bool> link_cut_{false};
+  bool auto_arm_{true};
+  // Supervisor requests cross from the subscription callback to read() (control thread).
+  std::mutex request_mu_;
+  std::deque<std::uint8_t> requests_;
   double next_scan_s_{0.0}, next_imu_s_{0.0}, next_diag_s_{0.0};
 };
 
