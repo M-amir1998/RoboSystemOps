@@ -1,0 +1,14 @@
+# Keep the CPU image context small and free of local state (deployment/docker/Dockerfile).
+.git
+.venv
+.cache
+build
+build-*
+runs
+reports
+renders
+bags
+ros_ws/build
+ros_ws/install
+ros_ws/log
+**/__pycache__

@@ -67,8 +67,14 @@ No release has been tagged yet.
   NavigateToPose). The SIL hardware gains `auto_arm:=false` so the supervisor owns ARM/DISARM/ESTOP.
   `mission.launch.py` and an end-to-end launch test (mission completion, E-stop, no leaked goal).
   Safety limits and the station table are generated from `robot.yaml` and the SIL world.
+- `robosystemops benchmark`: repeated-seed host-SIL runs aggregated into
+  `docs/testing/sil_benchmark.md` (verdicts, mission time, clearance, step CPU time, environment).
+- CI: `deployment/ci/ros_stage.sh` (ROS 2 Jazzy build + launch tests in an unprivileged container),
+  wired into the Jenkinsfile `RUN_ROS` stage; `.dockerignore`; `reports/` ignored and rejected by
+  `repo-check`.
 
 ### Fixed
+- CPU Dockerfile: base pinned by digest; uses the image's existing UID-1000 `ubuntu` user.
 - GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).
 - FetchContent no longer writes into the source tree when the repository is mounted read-only.
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the

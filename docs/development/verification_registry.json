@@ -189,12 +189,24 @@
    }
   },
   {
+   "id": "bench.sil",
+   "title": "Repeated-seed host-SIL benchmark (`robosystemops benchmark`)",
+   "priority": "P1",
+   "stage": 10,
+   "status": "VERIFIED",
+   "evidence": {
+    "environment": "Windows 11, MSVC host-release",
+    "command": "robosystemops benchmark --seeds 5 --report docs/testing/sil_benchmark.md",
+    "result": "15/15 runs pass (nominal_mission, lossy_link, dynamic_obstacle x seeds 1-5); host cycle p99 <= 22.3 us (wall clock, not real-time evidence)"
+   }
+  },
+  {
    "id": "ci.jenkins",
    "title": "Declarative Jenkinsfile",
    "priority": "P0",
    "stage": 14,
    "status": "IMPLEMENTED_NOT_RUN",
-   "blocker": "No Jenkins server available; every stage command executed locally"
+   "blocker": "no Jenkins server; every stage command/script was executed locally (ROS stage via deployment/ci/ros_stage.sh)"
   },
   {
    "id": "docs.animations",
@@ -298,11 +310,23 @@
   },
   {
    "id": "deployment.docker",
-   "title": "Pinned CPU Docker build/test profile",
+   "title": "CPU-only Docker image (portable core + host SIL)",
    "priority": "P1",
    "stage": 14,
    "status": "IMPLEMENTED_NOT_RUN",
-   "blocker": "Dockerfile authored; image not built (engine stopped, disk below reserve)"
+   "blocker": "not built; base pinned by digest and the UID-1000 clash fixed; the portable core was verified with GCC 13 in the ROS dev image instead"
+  },
+  {
+   "id": "deployment.ros_image",
+   "title": "ROS 2 Jazzy dev image + CI ROS stage script",
+   "priority": "P0",
+   "stage": 14,
+   "status": "VERIFIED",
+   "evidence": {
+    "environment": "Docker Desktop 29.8.1 on Windows 11 (unprivileged container)",
+    "command": "deployment/ci/ros_stage.sh --clean (from an empty build volume)",
+    "result": "exit 0 in 141 s: 5 packages built, 8 tests, 0 failures; JUnit copied to reports/ros/"
+   }
   },
   {
    "id": "transport.can_vcan",
