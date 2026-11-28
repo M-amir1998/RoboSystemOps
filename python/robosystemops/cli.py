@@ -52,6 +52,21 @@ def _build_parser() -> argparse.ArgumentParser:
     build.add_argument("--test", action="store_true", help="run ctest after building")
     build.add_argument("--configure-only", action="store_true")
 
+    sc = sub.add_parser("scenario", help="deterministic host-SIL scenarios")
+    scsub = sc.add_subparsers(dest="scenario_command", required=True)
+    scsub.add_parser("list", help="list scenarios")
+    scrun = scsub.add_parser("run", help="run scenarios and check their expectations")
+    scrun.add_argument("names", nargs="+", help="scenario names, or 'all'")
+    scrun.add_argument("--preset", default="host-release")
+    scrun.add_argument("--out", type=Path, help="output root (default runs/<utc-timestamp>)")
+    scrun.add_argument("--seed", type=int, help="override the scenario seed")
+    scmat = scsub.add_parser("matrix-report", help="render the fault-matrix evidence table")
+    scmat.add_argument("run_root", type=Path, help="runs/<timestamp> containing scenario runs")
+    scmat.add_argument("--out", type=Path, help="write markdown here (default stdout)")
+
+    rep = sub.add_parser("report", help="print the checks of a finished scenario run")
+    rep.add_argument("run_dir", type=Path, help="runs/<timestamp>/<scenario>")
+
     lint = sub.add_parser("lint", help="ruff + clang-format (+ clang-tidy with --tidy)")
     lint.add_argument("--tidy", action="store_true", help="also run clang-tidy (needs host-clang)")
 
@@ -125,6 +140,32 @@ def main(argv: list[str] | None = None) -> int:
             from robosystemops import build as build_mod
 
             return build_mod.main(args.preset, test=args.test, configure_only=args.configure_only)
+        if args.command == "scenario":
+            from robosystemops import scenarios
+
+            if args.scenario_command == "list":
+                return scenarios.main_list()
+            if args.scenario_command == "matrix-report":
+                from robosystemops import matrix_report
+
+                return matrix_report.main(args.run_root, args.out)
+            try:
+                return scenarios.main_run(args.names, args.preset, args.out, args.seed)
+            except scenarios.ScenarioError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return EXIT_ENV_ERROR
+        if args.command == "report":
+            import json as _json
+
+            from robosystemops import scenarios
+
+            data = _json.loads((args.run_dir / "result.json").read_text(encoding="utf-8"))
+            checks = [scenarios.Check(**c) for c in data["checks"]]
+            res = scenarios.RunResult(
+                data["scenario"], data["run_dir"], data["passed"], checks, data["manifest"]
+            )
+            print(scenarios.format_result(res))
+            return 0 if res.passed else 1
         if args.command == "lint":
             from robosystemops import lint
 

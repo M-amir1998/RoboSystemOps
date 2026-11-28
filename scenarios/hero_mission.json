@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    },
+    {
+      "t": 66.0,
+      "action": "clear"
+    },
+    {
+      "t": 68.0,
+      "action": "arm"
+    },
+    {
+      "t": 69.0,
+      "action": "submit_mission",
+      "id": "M-002",
+      "stations": [
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 2.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "link_disconnect",
+      "t": 58.0,
+      "duration_s": 2.5
+    }
+  ],
+  "name": "hero_mission",
+  "description": "Showcase: multi-station mission, a communication outage during the outbound leg (firmware stops on its own), explicit operator clear + rearm, new mission home.",
+  "duration_s": 200.0,
+  "expect": {
+    "missions": {
+      "M-001": {
+        "state": "FAILED",
+        "error": "SAFETY_ABORT"
+      },
+      "M-002": {
+        "state": "COMPLETED",
+        "waypoints_reached": 2
+      }
+    },
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "includes": [
+        "CMD_TIMEOUT"
+      ]
+    },
+    "host_faults": {
+      "includes": [
+        "MCU_LINK_LOST"
+      ]
+    },
+    "after_fault": [
+      {
+        "fault": "link_disconnect",
+        "fw_fault_within_s": {
+          "code": "CMD_TIMEOUT",
+          "s": 0.3
+        },
+        "stopped_within_s": 2.0,
+        "no_drive_until_s": 68.0
+      }
+    ]
+  }
+}

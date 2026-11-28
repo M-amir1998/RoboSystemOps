@@ -71,11 +71,19 @@ GENERATORS: dict[Path, Callable[[dict], str]] = {
 }
 
 
+def all_generated(params: dict) -> dict[Path, str]:
+    """Every generated artifact: parameter-derived files plus the scenario matrix."""
+    from robosystemops import scenario_matrix
+
+    out = {rel: gen(params) for rel, gen in GENERATORS.items()}
+    out.update({Path(rel): text for rel, text in scenario_matrix.files().items()})
+    return out
+
+
 def run(root: Path, check: bool) -> int:
     params = rm.load_params(root / rm.PARAMS_REL)
     stale = []
-    for rel, gen in GENERATORS.items():
-        content = gen(params)
+    for rel, content in all_generated(params).items():
         path = root / rel
         current = path.read_text(encoding="utf-8") if path.exists() else None
         if current == content:

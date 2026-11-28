@@ -13,10 +13,10 @@ REPO = Path(__file__).resolve().parents[2]
 
 def test_generated_files_are_up_to_date():
     params = rm.load_params(REPO / rm.PARAMS_REL)
-    for rel, gen in codegen.GENERATORS.items():
-        assert (REPO / rel).read_text(encoding="utf-8") == gen(
-            params
-        ), f"{rel} is stale: run `robosystemops gen`"
+    for rel, content in codegen.all_generated(params).items():
+        assert (REPO / rel).read_text(
+            encoding="utf-8"
+        ) == content, f"{rel} is stale: run `robosystemops gen`"
 
 
 def test_firmware_header_values_match_params():

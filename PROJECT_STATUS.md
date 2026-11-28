@@ -50,6 +50,7 @@
 |---|---|---|---|
 | 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | VERIFIED (`288495f`, pushed) | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
 | 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
+| 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
 | 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
 | 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
 | 4 | Wire protocol v1: COBS + CRC-32C framing, bounded streaming decoder, typed fixed-point messages, independent Python reference, golden vectors, deterministic fuzz + libFuzzer | VERIFIED (host: MSVC + Clang, `22b730b`) | 97/97 C/C++ tests (MSVC, Clang); Python protocol tests pass; libFuzzer 6.0 M execs / 121 s, 0 crashes; see `docs/interfaces/wire_protocol.md` |
@@ -59,8 +60,8 @@
 
 | Rung | Status |
 |---|---|
-| 1. Host unit tests with fake clock/HAL | VERIFIED for the wheel core (stage 3); protocol/safety pending |
-| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | PARTIAL: wheel loop verified; protocol + full robot pending |
+| 1. Host unit tests with fake clock/HAL | VERIFIED |
+| 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | VERIFIED: full robot host SIL, 17 scenarios |
 | 3. ROS mock bringup | BLOCKED (no ROS 2 Jazzy; disk reserve) |
 | 4. ROS + plant SIL | BLOCKED (no ROS 2 Jazzy; disk reserve) |
 | 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "inject_bad_crc_h2f",
+      "t": 8.0,
+      "duration_s": 0.1,
+      "value": 10
+    },
+    {
+      "type": "inject_oversize_h2f",
+      "t": 10.0,
+      "duration_s": 0.1,
+      "value": 300
+    },
+    {
+      "type": "inject_garbage_h2f",
+      "t": 12.0,
+      "duration_s": 0.1,
+      "value": 200
+    }
+  ],
+  "name": "bad_frames",
+  "description": "Corrupted-CRC full-speed commands, an oversized run and random garbage are injected into the host->MCU link during the mission: rejected, mission unaffected.",
+  "duration_s": 220.0,
+  "expect": {
+    "missions": {
+      "M-001": {
+        "state": "COMPLETED",
+        "waypoints_reached": 4
+      }
+    },
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "firmware_faults": {
+      "none": true
+    },
+    "host_faults": {
+      "none": true
+    },
+    "firmware": {
+      "rx_crc_errors": {
+        "ge": 10
+      },
+      "rx_framing_errors": {
+        "ge": 1
+      }
+    }
+  }
+}

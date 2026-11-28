@@ -1,61 +1,302 @@
 {
-  "schema_version": 1,
-  "statuses": ["VERIFIED", "IMPLEMENTED_NOT_RUN", "BLOCKED", "EXPERIMENTAL", "PLANNED"],
-  "features": [
-    {"id": "foundation.tooling", "title": "doctor / storage / repo-check CLI and resource budgets", "priority": "P0", "stage": 1, "status": "VERIFIED",
-     "evidence": {"command": "python -m pytest python/tests -q && ruff check python && robosystemops repo-check", "result": "35 passed; ruff clean; repo-check PASS", "environment": "Windows 11, Python 3.14.0"}},
-    {"id": "description.urdf", "title": "Single-source robot parameters, URDF/xacro, frame contracts", "priority": "P0", "stage": 2, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops model check && python -m pytest python/tests/test_robot_model.py python/tests/test_docs_sync.py", "result": "model check PASS; parameter, inertia, frame-tree, wheel-sign and mutation tests pass", "environment": "Windows 11, xacro 2.1.1 (PyPI), no ROS"}},
-    {"id": "description.ros_package", "title": "rs_description colcon build/install and robot_state_publisher launch", "priority": "P0", "stage": 11, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy (colcon/ament unavailable)"},
-    {"id": "firmware.core", "title": "Portable wheel control core (encoder, PI, slew, fake HAL)", "priority": "P0", "stage": 3, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-release --test && robosystemops build --preset host-asan --test", "result": "69/69 tests passed in Release and under AddressSanitizer; step overshoot 4.5%, settling 0.44 s (host SIL, idealized plant)", "environment": "Windows 11, MSVC 19.50.35729, CMake 3.31.6, GoogleTest 1.17.0"}},
-    {"id": "firmware.core_clang", "title": "Host build with Clang and GNU-style strict warnings (-Wconversion -Wsign-conversion -Wdouble-promotion, -Werror)", "priority": "P1", "stage": 3, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-clang --test", "result": "0 diagnostics; 69/69 tests passed", "environment": "Windows 11, Clang 20.1.8 (bundled with VS 2026 Build Tools), MSVC ABI"}},
-    {"id": "firmware.core_gcc_ubsan", "title": "GCC build and UBSan on Linux", "priority": "P1", "stage": 3, "status": "IMPLEMENTED_NOT_RUN",
-     "blocker": "No Linux/GCC toolchain on this host; presets and flags exist"},
-    {"id": "quality.clang_format_tidy", "title": "clang-format and clang-tidy checks", "priority": "P1", "stage": 3, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops lint --tidy", "result": "ruff OK; clang-format OK (43 files); clang-tidy 0 findings on 12 production sources (after fixing a ?: int16 narrowing it reported)", "environment": "clang-format/clang-tidy 20.1.8"}},
-    {"id": "protocol.wire", "title": "Versioned bounded wire protocol with golden vectors", "priority": "P0", "stage": 4, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-release --test && robosystemops build --preset host-clang --test && pytest python/tests/test_protocol.py", "result": "97/97 C/C++ tests (MSVC 19.50, Clang 20.1.8); C decodes and byte-exactly re-encodes all Python golden frames; Python tests pass", "environment": "Windows 11 host"}},
-    {"id": "protocol.libfuzzer", "title": "Coverage-guided fuzzing of the stream decoder (libFuzzer + ASan)", "priority": "P1", "stage": 4, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-fuzz && rso_fuzz_decoder corpus -max_total_time=120", "result": "6,013,388 executions in 121 s, cov 51 / ft 332, corpus 14 -> 131, no crash or leak", "environment": "Clang 20.1.8 (VS 2026 Build Tools LLVM), Windows 11"}},
-    {"id": "firmware.safety", "title": "Firmware watchdog, session, arm/rearm, fault latching", "priority": "P0", "stage": 5, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-release --test (and host-clang, host-asan)", "result": "firmware FSM, watchdog, session, reconnect, estop, stop-plausibility and 30 review-regression tests pass on MSVC 19.50, Clang 20.1.8 and under ASan", "environment": "Windows 11 host, fake HAL with retained duty register; no MCU"}},
-    {"id": "review.firmware_adversarial", "title": "Adversarial multi-lens review of firmware safety core", "priority": "P1", "stage": 5, "status": "VERIFIED",
-     "evidence": {"command": "workflow review-firmware-safety (4 lenses + per-finding skeptic)", "result": "30 confirmed (4 major), 2 rejected; all 30 addressed with fixes or tests in test_firmware_review.cpp", "environment": "read-only review of the working tree, 2026-11-28"}},
-    {"id": "host.libraries", "title": "ROS-free host transport client, arbitration, supervisor", "priority": "P0", "stage": 6, "status": "VERIFIED",
-     "evidence": {"command": "robosystemops build --preset host-clang --test", "result": "kinematics/odometry (analytic circle, int32 wrap), arbiter priority/timeout/limits, protective field, supervisor state machine, mission manager (fake navigator) and transport client against the real firmware core all pass", "environment": "Windows 11, MSVC 19.50 and Clang 20.1.8"}},
-    {"id": "sim.host_sil", "title": "Deterministic closed-loop host SIL (plant + link + firmware core)", "priority": "P0", "stage": 7, "status": "PLANNED"},
-    {"id": "mission.manager", "title": "Mission state machine and multi-station orchestration", "priority": "P0", "stage": 8, "status": "PLANNED"},
-    {"id": "reliability.fault_matrix", "title": "Deterministic fault-injection scenario matrix", "priority": "P0", "stage": 9, "status": "PLANNED"},
-    {"id": "ci.jenkins", "title": "Declarative Jenkinsfile", "priority": "P0", "stage": 14, "status": "PLANNED"},
-    {"id": "docs.animations", "title": "Motion graphics rendered from recorded runs", "priority": "P0", "stage": 15, "status": "PLANNED"},
-    {"id": "ros.interfaces_lifecycle", "title": "ROS 2 interfaces, lifecycle nodes, QoS tests", "priority": "P0", "stage": 11, "status": "BLOCKED",
-     "blocker": "No Ubuntu 24.04 / ROS 2 Jazzy on host; disk below 30 GB reserve prevents provisioning"},
-    {"id": "ros.ros2_control", "title": "ros2_control SystemInterface backends + diff_drive_controller", "priority": "P0", "stage": 11, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy"},
-    {"id": "ros.localization", "title": "robot_localization EKF, SLAM Toolbox, AMCL profiles", "priority": "P0", "stage": 11, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy"},
-    {"id": "ros.nav2", "title": "Nav2 bringup, costmaps, BT navigator tests", "priority": "P0", "stage": 11, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy"},
-    {"id": "sim.gazebo", "title": "Gazebo Harmonic headless world + RViz2 config", "priority": "P1", "stage": 12, "status": "BLOCKED",
-     "blocker": "No Gazebo Harmonic; disk reserve"},
-    {"id": "embedded.esp32_build", "title": "ESP32 / FreeRTOS cross-compiled image", "priority": "P1", "stage": 13, "status": "BLOCKED",
-     "blocker": "No ESP-IDF toolchain; disk reserve"},
-    {"id": "transport.pty", "title": "Linux PTY byte-stream SIL test", "priority": "P1", "stage": 13, "status": "BLOCKED",
-     "blocker": "Requires Linux host"},
-    {"id": "deployment.docker", "title": "Pinned CPU Docker build/test profile", "priority": "P1", "stage": 14, "status": "BLOCKED",
-     "blocker": "Docker engine stopped; disk reserve prevents pulling images"},
-    {"id": "transport.can_vcan", "title": "SocketCAN / vcan classic-CAN profile", "priority": "P2", "stage": 13, "status": "BLOCKED",
-     "blocker": "Requires Linux with vcan (privileged setup not performed)"},
-    {"id": "embedded.microros", "title": "micro-ROS telemetry demonstration", "priority": "P2", "stage": 13, "status": "BLOCKED",
-     "blocker": "No ESP-IDF, no ROS 2 agent"},
-    {"id": "manipulation.moveit2", "title": "Isolated MoveIt2 6-DOF arm simulation", "priority": "P2", "stage": 15, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy"},
-    {"id": "security.sros2", "title": "SROS2 / DDS Security demonstration", "priority": "P2", "stage": 14, "status": "BLOCKED",
-     "blocker": "No ROS 2 Jazzy"},
-    {"id": "hardware.hil", "title": "MCU bench / HIL and physical robot tests", "priority": "P2", "stage": 18, "status": "BLOCKED",
-     "blocker": "No hardware available"}
-  ]
+ "schema_version": 1,
+ "statuses": [
+  "VERIFIED",
+  "IMPLEMENTED_NOT_RUN",
+  "BLOCKED",
+  "EXPERIMENTAL",
+  "PLANNED"
+ ],
+ "features": [
+  {
+   "id": "foundation.tooling",
+   "title": "doctor / storage / repo-check CLI and resource budgets",
+   "priority": "P0",
+   "stage": 1,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "python -m pytest python/tests -q && ruff check python && robosystemops repo-check",
+    "result": "35 passed; ruff clean; repo-check PASS",
+    "environment": "Windows 11, Python 3.14.0"
+   }
+  },
+  {
+   "id": "description.urdf",
+   "title": "Single-source robot parameters, URDF/xacro, frame contracts",
+   "priority": "P0",
+   "stage": 2,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops model check && python -m pytest python/tests/test_robot_model.py python/tests/test_docs_sync.py",
+    "result": "model check PASS; parameter, inertia, frame-tree, wheel-sign and mutation tests pass",
+    "environment": "Windows 11, xacro 2.1.1 (PyPI), no ROS"
+   }
+  },
+  {
+   "id": "description.ros_package",
+   "title": "rs_description colcon build/install and robot_state_publisher launch",
+   "priority": "P0",
+   "stage": 11,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy (colcon/ament unavailable)"
+  },
+  {
+   "id": "firmware.core",
+   "title": "Portable wheel control core (encoder, PI, slew, fake HAL)",
+   "priority": "P0",
+   "stage": 3,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release --test && robosystemops build --preset host-asan --test",
+    "result": "69/69 tests passed in Release and under AddressSanitizer; step overshoot 4.5%, settling 0.44 s (host SIL, idealized plant)",
+    "environment": "Windows 11, MSVC 19.50.35729, CMake 3.31.6, GoogleTest 1.17.0"
+   }
+  },
+  {
+   "id": "firmware.core_clang",
+   "title": "Host build with Clang and GNU-style strict warnings (-Wconversion -Wsign-conversion -Wdouble-promotion, -Werror)",
+   "priority": "P1",
+   "stage": 3,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-clang --test",
+    "result": "0 diagnostics; 69/69 tests passed",
+    "environment": "Windows 11, Clang 20.1.8 (bundled with VS 2026 Build Tools), MSVC ABI"
+   }
+  },
+  {
+   "id": "firmware.core_gcc_ubsan",
+   "title": "GCC build and UBSan on Linux",
+   "priority": "P1",
+   "stage": 3,
+   "status": "IMPLEMENTED_NOT_RUN",
+   "blocker": "No Linux/GCC toolchain on this host; presets and flags exist"
+  },
+  {
+   "id": "quality.clang_format_tidy",
+   "title": "clang-format and clang-tidy checks",
+   "priority": "P1",
+   "stage": 3,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops lint --tidy",
+    "result": "ruff OK; clang-format OK (43 files); clang-tidy 0 findings on 12 production sources (after fixing a ?: int16 narrowing it reported)",
+    "environment": "clang-format/clang-tidy 20.1.8"
+   }
+  },
+  {
+   "id": "protocol.wire",
+   "title": "Versioned bounded wire protocol with golden vectors",
+   "priority": "P0",
+   "stage": 4,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release --test && robosystemops build --preset host-clang --test && pytest python/tests/test_protocol.py",
+    "result": "97/97 C/C++ tests (MSVC 19.50, Clang 20.1.8); C decodes and byte-exactly re-encodes all Python golden frames; Python tests pass",
+    "environment": "Windows 11 host"
+   }
+  },
+  {
+   "id": "protocol.libfuzzer",
+   "title": "Coverage-guided fuzzing of the stream decoder (libFuzzer + ASan)",
+   "priority": "P1",
+   "stage": 4,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-fuzz && rso_fuzz_decoder corpus -max_total_time=120",
+    "result": "6,013,388 executions in 121 s, cov 51 / ft 332, corpus 14 -> 131, no crash or leak",
+    "environment": "Clang 20.1.8 (VS 2026 Build Tools LLVM), Windows 11"
+   }
+  },
+  {
+   "id": "firmware.safety",
+   "title": "Firmware watchdog, session, arm/rearm, fault latching",
+   "priority": "P0",
+   "stage": 5,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release --test (and host-clang, host-asan)",
+    "result": "firmware FSM, watchdog, session, reconnect, estop, stop-plausibility and 30 review-regression tests pass on MSVC 19.50, Clang 20.1.8 and under ASan",
+    "environment": "Windows 11 host, fake HAL with retained duty register; no MCU"
+   }
+  },
+  {
+   "id": "review.firmware_adversarial",
+   "title": "Adversarial multi-lens review of firmware safety core",
+   "priority": "P1",
+   "stage": 5,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "workflow review-firmware-safety (4 lenses + per-finding skeptic)",
+    "result": "30 confirmed (4 major), 2 rejected; all 30 addressed with fixes or tests in test_firmware_review.cpp",
+    "environment": "read-only review of the working tree, 2026-11-28"
+   }
+  },
+  {
+   "id": "host.libraries",
+   "title": "ROS-free host transport client, arbitration, supervisor",
+   "priority": "P0",
+   "stage": 6,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-clang --test",
+    "result": "kinematics/odometry (analytic circle, int32 wrap), arbiter priority/timeout/limits, protective field, supervisor state machine, mission manager (fake navigator) and transport client against the real firmware core all pass",
+    "environment": "Windows 11, MSVC 19.50 and Clang 20.1.8"
+   }
+  },
+  {
+   "id": "sim.host_sil",
+   "title": "Deterministic closed-loop host SIL (plant + link + firmware core)",
+   "priority": "P0",
+   "stage": 7,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release && robosystemops scenario run all",
+    "result": "17/17 scenarios PASS (nominal, dynamic obstacle, unreachable goal, cancel, lidar dropout, MCU link loss, bad frames, host termination, stale replay, encoder stall, localization loss/missing, ROS clock jump, competing sources, estop restart, lossy link, hero)",
+    "environment": "host SIL, Windows 11, MSVC 19.50; navigation/localization are stand-ins, not Nav2/AMCL"
+   }
+  },
+  {
+   "id": "mission.manager",
+   "title": "Mission state machine and multi-station orchestration",
+   "priority": "P0",
+   "stage": 8,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release && robosystemops scenario run all",
+    "result": "17/17 scenarios PASS (nominal, dynamic obstacle, unreachable goal, cancel, lidar dropout, MCU link loss, bad frames, host termination, stale replay, encoder stall, localization loss/missing, ROS clock jump, competing sources, estop restart, lossy link, hero)",
+    "environment": "host SIL, Windows 11, MSVC 19.50; navigation/localization are stand-ins, not Nav2/AMCL"
+   }
+  },
+  {
+   "id": "reliability.fault_matrix",
+   "title": "Deterministic fault-injection scenario matrix",
+   "priority": "P0",
+   "stage": 9,
+   "status": "VERIFIED",
+   "evidence": {
+    "command": "robosystemops build --preset host-release && robosystemops scenario run all",
+    "result": "17/17 scenarios PASS (nominal, dynamic obstacle, unreachable goal, cancel, lidar dropout, MCU link loss, bad frames, host termination, stale replay, encoder stall, localization loss/missing, ROS clock jump, competing sources, estop restart, lossy link, hero)",
+    "environment": "host SIL, Windows 11, MSVC 19.50; navigation/localization are stand-ins, not Nav2/AMCL"
+   }
+  },
+  {
+   "id": "ci.jenkins",
+   "title": "Declarative Jenkinsfile",
+   "priority": "P0",
+   "stage": 14,
+   "status": "PLANNED"
+  },
+  {
+   "id": "docs.animations",
+   "title": "Motion graphics rendered from recorded runs",
+   "priority": "P0",
+   "stage": 15,
+   "status": "PLANNED"
+  },
+  {
+   "id": "ros.interfaces_lifecycle",
+   "title": "ROS 2 interfaces, lifecycle nodes, QoS tests",
+   "priority": "P0",
+   "stage": 11,
+   "status": "BLOCKED",
+   "blocker": "No Ubuntu 24.04 / ROS 2 Jazzy on host; disk below 30 GB reserve prevents provisioning"
+  },
+  {
+   "id": "ros.ros2_control",
+   "title": "ros2_control SystemInterface backends + diff_drive_controller",
+   "priority": "P0",
+   "stage": 11,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy"
+  },
+  {
+   "id": "ros.localization",
+   "title": "robot_localization EKF, SLAM Toolbox, AMCL profiles",
+   "priority": "P0",
+   "stage": 11,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy"
+  },
+  {
+   "id": "ros.nav2",
+   "title": "Nav2 bringup, costmaps, BT navigator tests",
+   "priority": "P0",
+   "stage": 11,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy"
+  },
+  {
+   "id": "sim.gazebo",
+   "title": "Gazebo Harmonic headless world + RViz2 config",
+   "priority": "P1",
+   "stage": 12,
+   "status": "BLOCKED",
+   "blocker": "No Gazebo Harmonic; disk reserve"
+  },
+  {
+   "id": "embedded.esp32_build",
+   "title": "ESP32 / FreeRTOS cross-compiled image",
+   "priority": "P1",
+   "stage": 13,
+   "status": "BLOCKED",
+   "blocker": "No ESP-IDF toolchain; disk reserve"
+  },
+  {
+   "id": "transport.pty",
+   "title": "Linux PTY byte-stream SIL test",
+   "priority": "P1",
+   "stage": 13,
+   "status": "BLOCKED",
+   "blocker": "Requires Linux host"
+  },
+  {
+   "id": "deployment.docker",
+   "title": "Pinned CPU Docker build/test profile",
+   "priority": "P1",
+   "stage": 14,
+   "status": "BLOCKED",
+   "blocker": "Docker engine stopped; disk reserve prevents pulling images"
+  },
+  {
+   "id": "transport.can_vcan",
+   "title": "SocketCAN / vcan classic-CAN profile",
+   "priority": "P2",
+   "stage": 13,
+   "status": "BLOCKED",
+   "blocker": "Requires Linux with vcan (privileged setup not performed)"
+  },
+  {
+   "id": "embedded.microros",
+   "title": "micro-ROS telemetry demonstration",
+   "priority": "P2",
+   "stage": 13,
+   "status": "BLOCKED",
+   "blocker": "No ESP-IDF, no ROS 2 agent"
+  },
+  {
+   "id": "manipulation.moveit2",
+   "title": "Isolated MoveIt2 6-DOF arm simulation",
+   "priority": "P2",
+   "stage": 15,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy"
+  },
+  {
+   "id": "security.sros2",
+   "title": "SROS2 / DDS Security demonstration",
+   "priority": "P2",
+   "stage": 14,
+   "status": "BLOCKED",
+   "blocker": "No ROS 2 Jazzy"
+  },
+  {
+   "id": "hardware.hil",
+   "title": "MCU bench / HIL and physical robot tests",
+   "priority": "P2",
+   "stage": 18,
+   "status": "BLOCKED",
+   "blocker": "No hardware available"
+  }
+ ]
 }

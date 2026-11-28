@@ -1,0 +1,60 @@
+{
+  "description": "20 x 12 m indoor warehouse: outer walls, three shelf rows split by a central cross aisle, five working stations and one enclosed (unreachable) cage. Roadmap nodes sit on aisle centrelines; the right cross aisle is not connected past the cage.",
+  "bounds": [0.0, 0.0, 20.0, 12.0],
+  "boxes": [
+    {"name": "wall_south", "cx": 10.0, "cy": -0.1, "hx": 10.2, "hy": 0.1},
+    {"name": "wall_north", "cx": 10.0, "cy": 12.1, "hx": 10.2, "hy": 0.1},
+    {"name": "wall_west", "cx": -0.1, "cy": 6.0, "hx": 0.1, "hy": 6.2},
+    {"name": "wall_east", "cx": 20.1, "cy": 6.0, "hx": 0.1, "hy": 6.2},
+
+    {"name": "shelf_r1_w", "cx": 6.0, "cy": 3.0, "hx": 2.5, "hy": 0.45},
+    {"name": "shelf_r1_e", "cx": 14.0, "cy": 3.0, "hx": 2.5, "hy": 0.45},
+    {"name": "shelf_r2_w", "cx": 6.0, "cy": 6.0, "hx": 2.5, "hy": 0.45},
+    {"name": "shelf_r2_e", "cx": 14.0, "cy": 6.0, "hx": 2.5, "hy": 0.45},
+    {"name": "shelf_r3_w", "cx": 6.0, "cy": 9.0, "hx": 2.5, "hy": 0.45},
+    {"name": "shelf_r3_e", "cx": 14.0, "cy": 9.0, "hx": 2.5, "hy": 0.45},
+
+    {"name": "charger", "cx": 0.35, "cy": 1.5, "hx": 0.2, "hy": 0.3},
+    {"name": "conveyor_in", "cx": 19.6, "cy": 1.5, "hx": 0.3, "hy": 0.6},
+    {"name": "rack_out", "cx": 18.5, "cy": 11.65, "hx": 0.6, "hy": 0.25},
+
+    {"name": "cage_w", "cx": 17.6, "cy": 6.0, "hx": 0.05, "hy": 0.6},
+    {"name": "cage_e", "cx": 19.6, "cy": 6.0, "hx": 0.05, "hy": 0.6},
+    {"name": "cage_s", "cx": 18.6, "cy": 5.4, "hx": 1.05, "hy": 0.05},
+    {"name": "cage_n", "cx": 18.6, "cy": 6.6, "hx": 1.05, "hy": 0.05}
+  ],
+  "stations": [
+    {"name": "dock", "x": 1.5, "y": 1.5, "yaw": 0.0},
+    {"name": "inbound", "x": 18.5, "y": 1.5, "yaw": 0.0},
+    {"name": "pick_a", "x": 6.0, "y": 4.5, "yaw": 0.0},
+    {"name": "pick_b", "x": 14.0, "y": 7.5, "yaw": 3.141592653589793},
+    {"name": "outbound", "x": 18.5, "y": 10.5, "yaw": 1.5707963267948966},
+    {"name": "cage", "x": 18.6, "y": 6.0, "yaw": 0.0}
+  ],
+  "roadmap": {
+    "nodes": [
+      {"name": "b0", "x": 1.5, "y": 1.5}, {"name": "b1", "x": 6.0, "y": 1.5},
+      {"name": "b2", "x": 10.0, "y": 1.5}, {"name": "b3", "x": 14.0, "y": 1.5},
+      {"name": "b4", "x": 18.5, "y": 1.5},
+      {"name": "a0", "x": 1.5, "y": 4.5}, {"name": "a1", "x": 6.0, "y": 4.5},
+      {"name": "a2", "x": 10.0, "y": 4.5}, {"name": "a3", "x": 14.0, "y": 4.5},
+      {"name": "a4", "x": 18.5, "y": 4.5},
+      {"name": "c0", "x": 1.5, "y": 7.5}, {"name": "c1", "x": 6.0, "y": 7.5},
+      {"name": "c2", "x": 10.0, "y": 7.5}, {"name": "c3", "x": 14.0, "y": 7.5},
+      {"name": "c4", "x": 18.5, "y": 7.5},
+      {"name": "t0", "x": 1.5, "y": 10.5}, {"name": "t1", "x": 6.0, "y": 10.5},
+      {"name": "t2", "x": 10.0, "y": 10.5}, {"name": "t3", "x": 14.0, "y": 10.5},
+      {"name": "t4", "x": 18.5, "y": 10.5},
+      {"name": "cage", "x": 18.6, "y": 6.0}
+    ],
+    "edges": [
+      ["b0", "b1"], ["b1", "b2"], ["b2", "b3"], ["b3", "b4"],
+      ["a0", "a1"], ["a1", "a2"], ["a2", "a3"], ["a3", "a4"],
+      ["c0", "c1"], ["c1", "c2"], ["c2", "c3"], ["c3", "c4"],
+      ["t0", "t1"], ["t1", "t2"], ["t2", "t3"], ["t3", "t4"],
+      ["b0", "a0"], ["a0", "c0"], ["c0", "t0"],
+      ["b2", "a2"], ["a2", "c2"], ["c2", "t2"],
+      ["b4", "a4"], ["c4", "t4"]
+    ]
+  }
+}

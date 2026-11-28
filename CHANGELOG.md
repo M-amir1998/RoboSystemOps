@@ -47,6 +47,8 @@ No release has been tagged yet.
   never re-arms); host safety supervisor (BOOT .. E_STOP_REQUESTED) and mission manager with
   bounded queue/history, duplicate-id rejection, bounded retries and safety abort.
 
+- Host SIL (`sim/`, `rso_sil`): world with oriented boxes and scheduled dynamic obstacles, ray-cast LiDAR, robot plant with radius error/slip/gyro bias, faulty byte links (loss, latency, corruption, disconnect, injection, capture/replay), deterministic scheduler running the real firmware core and host stack; roadmap navigation stand-in (Dijkstra + pure pursuit, blocked-edge replanning, edge attach); scenario runner with provenance manifests and machine-checked expectations; 17-scenario fault matrix (`docs/testing/fault_matrix.md`).
+
 ### Fixed
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the
   driver is disabled (a retained PWM register previously re-enabled at the pre-cut duty); stop

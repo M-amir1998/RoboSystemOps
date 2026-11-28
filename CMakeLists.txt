@@ -22,6 +22,7 @@ if(RSO_BUILD_TESTS)
   enable_testing()
   include(RsoGoogleTest)
 endif()
+include(RsoJson)  # SIL scenario runner only
 
 add_subdirectory(protocol)
 add_subdirectory(firmware)

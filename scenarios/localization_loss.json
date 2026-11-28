@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "seed": 42,
+  "world": "worlds/warehouse.json",
+  "start": {
+    "station": "dock"
+  },
+  "plant": {
+    "radius_error_left": 0.003,
+    "slip_std": 0.01
+  },
+  "localization": {
+    "mode": "oracle",
+    "rate_hz": 5.0,
+    "noise_m": 0.02,
+    "noise_yaw_rad": 0.01
+  },
+  "operator": [
+    {
+      "t": 1.0,
+      "action": "arm"
+    },
+    {
+      "t": 2.0,
+      "action": "submit_mission",
+      "id": "M-001",
+      "stations": [
+        "pick_a",
+        "pick_b",
+        "outbound",
+        "dock"
+      ],
+      "dwell_s": 3.0
+    }
+  ],
+  "faults": [
+    {
+      "type": "localization_loss",
+      "t": 30.0,
+      "duration_s": 5.0
+    }
+  ],
+  "name": "localization_loss",
+  "description": "Localization updates stop while driving: health rule trips after its timeout, controlled stop, mission aborted.",
+  "duration_s": 60.0,
+  "expect": {
+    "missions": {
+      "M-001": {
+        "state": "FAILED",
+        "error": "SAFETY_ABORT"
+      }
+    },
+    "collisions": 0,
+    "max_abs_wheel_cmd_rad_s": {
+      "le": 12.0
+    },
+    "host_faults": {
+      "includes": [
+        "LOCALIZATION_LOST"
+      ]
+    },
+    "firmware_faults": {
+      "none": true
+    },
+    "after_fault": [
+      {
+        "fault": "localization_loss",
+        "supervisor_state_within_s": {
+          "state": "FAULT_LATCHED",
+          "s": 1.3
+        },
+        "stopped_within_s": 3.0
+      }
+    ]
+  }
+}
