@@ -15,6 +15,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(diagnostic_msgs REQUIRED)
+find_package(rs_interfaces REQUIRED)
 
 # The ROS-free portable code is built from the repository sources (single source of truth).
 get_filename_component(RSO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
@@ -36,7 +37,7 @@ target_include_directories(rs_hardware PUBLIC
 target_link_libraries(rs_hardware PUBLIC
   hardware_interface::hardware_interface pluginlib::pluginlib rclcpp::rclcpp
   rclcpp_lifecycle::rclcpp_lifecycle ${sensor_msgs_TARGETS} ${nav_msgs_TARGETS}
-  ${std_msgs_TARGETS} ${diagnostic_msgs_TARGETS}
+  ${std_msgs_TARGETS} ${diagnostic_msgs_TARGETS} ${rs_interfaces_TARGETS}
   PRIVATE rso_sil_core rso_sim rso_host rso_fw_core rso_proto)
 target_compile_options(rs_hardware PRIVATE -Wall -Wextra -Wpedantic)
 

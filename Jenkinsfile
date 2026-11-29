@@ -9,7 +9,7 @@ pipeline {
     timestamps()
   }
   parameters {
-    booleanParam(name: 'RUN_ROS', defaultValue: false, description: 'ROS 2 Jazzy colcon build/test (stage blocked until ros_ws packages exist)')
+    booleanParam(name: 'RUN_ROS', defaultValue: false, description: 'ROS 2 Jazzy colcon build + launch tests in a container (~3 min warm, needs ~6 GB for the image)')
     booleanParam(name: 'RUN_GAZEBO', defaultValue: false, description: 'Gazebo Harmonic headless tests')
     booleanParam(name: 'BUILD_ESP32', defaultValue: false, description: 'ESP-IDF v6.0.x cross-compile')
     booleanParam(name: 'RUN_EXTENDED_BENCHMARKS', defaultValue: false, description: 'repeated scenario seeds')
@@ -54,8 +54,11 @@ pipeline {
       }
     }
     stage('ROS 2 Jazzy') {
+      // Unprivileged container from deployment/docker/ros-jazzy.Dockerfile (pinned base digest):
+      // colcon build of ros_ws + launch tests (SIL drive, mock bringup, Nav2 goal, mission/E-stop).
       when { expression { params.RUN_ROS } }
-      steps { sh 'echo "BLOCKED: ROS 2 packages beyond rs_description are not implemented yet" && exit 1' }
+      steps { sh 'deployment/ci/ros_stage.sh --clean' }
+      post { always { junit allowEmptyResults: true, testResults: 'reports/ros/**/*.xml' } }
     }
     stage('ESP32 cross-compile') {
       when { expression { params.BUILD_ESP32 } }

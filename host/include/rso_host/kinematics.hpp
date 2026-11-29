@@ -28,7 +28,7 @@ WheelSpeeds limit_wheel_speeds(WheelSpeeds s, double max_rad_s) noexcept;
 
 class WheelOdometry {
  public:
-  enum class Result { kInitialized, kOk, kRejectedJump, kRejectedTime };
+  enum class Result : std::uint8_t { kInitialized, kOk, kRejectedJump, kRejectedTime };
 
   WheelOdometry(DiffDriveGeometry g, double rad_per_tick, std::int32_t max_delta_ticks) noexcept
       : g_(g), rad_per_tick_(rad_per_tick), max_delta_(max_delta_ticks) {}

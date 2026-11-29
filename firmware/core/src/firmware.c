@@ -624,7 +624,7 @@ void rso_fw_step(rso_fw_t *fw)
         fw->state = RSO_FW_DISARMED; /* self-check passed in init: HAL and config valid */
     }
 
-    for (uint8_t w = 0; w < RSO_WHEEL_COUNT; ++w) {
+    for (uint8_t w = 0; w < (uint8_t)RSO_WHEEL_COUNT; ++w) {
         rso_wheel_sense(&fw->wheel[w], fw->hal.encoder_raw(fw->hal.ctx, w), now);
     }
 

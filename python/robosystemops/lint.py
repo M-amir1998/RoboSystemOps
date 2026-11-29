@@ -56,9 +56,11 @@ def run_ruff(root: Path, env: dict[str, str]) -> tuple[str, str]:
     ruff = _tool("ruff", env)
     if ruff is None:
         return "MISSING", "ruff not found"
-    a = subprocess.run([ruff, "check", "python"], cwd=root, capture_output=True, text=True)
+    a = subprocess.run(
+        [ruff, "check", "python", "ros_ws"], cwd=root, capture_output=True, text=True
+    )
     b = subprocess.run(
-        [ruff, "format", "--check", "python"], cwd=root, capture_output=True, text=True
+        [ruff, "format", "--check", "python", "ros_ws"], cwd=root, capture_output=True, text=True
     )
     ok = a.returncode == 0 and b.returncode == 0
     lines = (a.stdout + b.stdout).strip().splitlines()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -13,10 +14,29 @@ REPO = Path(__file__).resolve().parents[2]
 
 def test_generated_files_are_up_to_date():
     params = rm.load_params(REPO / rm.PARAMS_REL)
-    for rel, content in codegen.all_generated(params).items():
-        assert (REPO / rel).read_text(
-            encoding="utf-8"
-        ) == content, f"{rel} is stale: run `robosystemops gen`"
+    for rel, content in codegen.all_generated(params, REPO).items():
+        path = REPO / rel
+        current = path.read_bytes() if isinstance(content, bytes) else path.read_text("utf-8")
+        assert current == content, f"{rel} is stale: run `robosystemops gen`"
+
+
+def test_map_matches_world_geometry():
+    from robosystemops import mapgen
+
+    world = json.loads((REPO / "scenarios" / "worlds" / "warehouse.json").read_text("utf-8"))
+    w, h, pix, (ox, oy) = mapgen.rasterize(world)
+
+    def at(x, y):
+        col = int((x - ox) / mapgen.RESOLUTION_M)
+        row = h - 1 - int((y - oy) / mapgen.RESOLUTION_M)
+        return pix[row * w + col]
+
+    for st in world["stations"]:
+        if st["name"] != "cage":
+            assert at(st["x"], st["y"]) == mapgen.FREE, st["name"]
+    assert at(6.0, 3.0) == mapgen.OCCUPIED  # shelf row 1 (west)
+    assert at(10.0, -0.1) == mapgen.OCCUPIED  # south wall, below `bounds`
+    assert at(-0.45, -0.45) == mapgen.UNKNOWN
 
 
 def test_firmware_header_values_match_params():

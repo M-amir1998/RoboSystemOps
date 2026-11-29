@@ -18,6 +18,7 @@ compile_commands.json
 /.cache/
 /.venv/
 /runs/
+/reports/
 /renders/
 /bags/
 *.mcap

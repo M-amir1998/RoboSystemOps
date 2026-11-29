@@ -24,6 +24,7 @@ FORBIDDEN_PREFIXES = (
     ".cache/",
     ".venv/",
     "runs/",
+    "reports/",
     "renders/",
     "bags/",
     "log/",

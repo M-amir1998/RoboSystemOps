@@ -21,9 +21,11 @@
   <!-- none | sil | mock: which ros2_control hardware backend to describe (none = plain URDF) -->
   <xacro:arg name="ros2_control_hardware" default="none"/>
   <xacro:arg name="sil_scenario" default=""/>
+  <xacro:arg name="auto_arm" default="true"/>
   <xacro:if value="${'$(arg ros2_control_hardware)' != 'none'}">
     <xacro:rso_ros2_control hardware="$(arg ros2_control_hardware)"
-                            scenario_file="$(arg sil_scenario)"/>
+                            scenario_file="$(arg sil_scenario)"
+                            auto_arm="$(arg auto_arm)"/>
   </xacro:if>
 
   <material name="rso_body"><color rgba="0.16 0.20 0.27 1.0"/></material>

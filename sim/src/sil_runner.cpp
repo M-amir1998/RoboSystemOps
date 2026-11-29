@@ -534,7 +534,7 @@ SilResult run_sil(const SilConfig& cfg, const std::filesystem::path& out_dir) {
       min_clearance = std::min(min_clearance, clearance);
       const auto& active = missions.active();
       char line[1024];
-      std::snprintf(
+      (void)std::snprintf(  // truncation only shortens a trace line; 1024 B >> one row
           line, sizeof line,
           "%.3f,%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,"
           "%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%d,%s,%u,%s,%u,%s,%s,%zu,%.3f,%.3f,%d,%d,%.1f,%"

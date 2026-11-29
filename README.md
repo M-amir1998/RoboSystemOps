@@ -1,5 +1,7 @@
 # RoboSystemOps
 
+> **Note:** This code was developed during the **IEEE CIS Summer School Paderborn**.
+
 **An autonomous mobile robot built as a system, from the mission down to the motor command:** a
 portable MCU firmware core, a versioned wire protocol, a safety-oriented supervisor, mission
 orchestration, and a deterministic closed-loop simulation that injects faults and checks how the
@@ -14,11 +16,12 @@ an explicit operator **clear** and **arm**, a new mission returns the robot home
 localization in the SIL are labelled stand-ins, not Nav2/AMCL.*
 
 > **Scope and status.** The reference platform is Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic
-> ([ADR 0001](docs/adr/0001-reference-platform.md)). The development machine could not
-> provision it within the resource budget ([ADR 0002](docs/adr/0002-host-first-resource-guard.md)),
-> so this release is **host-scoped**. Everything below the ROS layer is implemented and verified
-> on the host. The ROS 2 packages (except the URDF description), Gazebo, the ESP32 target and
-> hardware are **not done**, and [PROJECT_STATUS.md](PROJECT_STATUS.md) lists each item.
+> ([ADR 0001](docs/adr/0001-reference-platform.md)). Everything below the ROS layer is verified
+> on the host (MSVC, Clang, and GCC 13 on Linux). The ROS 2 Jazzy layer is verified in an
+> unprivileged container ([environment](docs/reference/ros_environment.md)): ros2_control with
+> the real firmware core behind the hardware interface, EKF + AMCL + Nav2, and the safety and
+> mission nodes on one command path. **Not done:** Gazebo, compiling the ESP32 target, hardware
+> and Jenkins execution. [PROJECT_STATUS.md](PROJECT_STATUS.md) lists each item with its evidence.
 
 ## What is verified
 
@@ -29,6 +32,8 @@ localization in the SIL are labelled stand-ins, not Nav2/AMCL.*
 | Host libraries (C++20, ROS-free): arbiter, protective field, transport client, supervisor, mission manager | unit tests; transport client tested against the real firmware ([design](docs/architecture/host_libraries.md)) |
 | Closed-loop host SIL + fault matrix | **17/17 scenarios pass** with machine-checked expectations ([fault matrix](docs/testing/fault_matrix.md)) |
 | Robot description | URDF/xacro from one parameter file, physical and frame validation ([frames & units](docs/architecture/frames_and_units.md)) |
+| ROS 2 Jazzy: `ros2_control` SIL hardware (real firmware + wire protocol + plant), EKF, AMCL, Nav2, `rso_safety_node`, `rso_mission_node` | 4 launch tests ([ROS integration](docs/architecture/ros_integration.md)). Nav2 reaches a station 2–6 cm from ground truth. A two-station mission completes. An E-stop while moving stops the robot in 0.22–0.33 s and aborts the mission. The safety node is the only `cmd_vel` publisher. A cut link is stopped by the firmware's own watchdog |
+| Repeated-seed benchmark | 15/15 seeded host-SIL runs pass; step CPU time and safety margins in the [benchmark report](docs/testing/sil_benchmark.md) |
 
 ## Architecture
 
@@ -47,7 +52,9 @@ teleop (authorized) ─► command arbiter ◄─ protective field (LiDAR)
 ```
 
 There is one actuator path: nothing bypasses the arbiter, the supervisor or the firmware watchdog
-([ADR 0003](docs/adr/0003-command-authority.md)). Stop requests are always honoured. Motion needs
+([ADR 0003](docs/adr/0003-command-authority.md)). In ROS, Nav2 publishes to `/rso/cmd_vel/nav`,
+and `rso_safety_node`, running the same supervisor and arbiter code, is the only publisher to
+`diff_drive_controller`. Stop requests are always honoured. Motion needs
 an explicit, session-bound ARM, and the robot **never re-arms by itself**.
 
 ## Fault behaviour (host SIL, measured)
@@ -91,16 +98,29 @@ $env:PYTHONPATH="python"; .\.venv\Scripts\python -m robosystemops_viz.render run
 
 Other commands: `robosystemops lint --tidy`, `build --preset host-asan|host-clang|host-fuzz`,
 `gen --check`, `model check`, `repo-check`, `storage status|clean --dry-run`,
-`scenario matrix-report`, `report <run>`.
+`scenario matrix-report`, `report <run>`, `benchmark --seeds 5`.
+
+### ROS 2 Jazzy (Docker, unprivileged)
+
+```bash
+deployment/ci/ros_stage.sh --clean      # build the dev image, colcon build + 4 launch tests
+# interactive: see docs/operations/runbook.md
+ros2 launch rs_bringup mission.launch.py
+ros2 service call /rso_safety_node/arm std_srvs/srv/Trigger
+ros2 action send_goal /rso/execute_mission rs_interfaces/action/ExecuteMission   "{mission_id: M-1, stations: [pick_a, pick_b, dock], dwell_s: 2.0}"
+```
 
 ## Not done yet (honest list)
 
-- **ROS 2 Jazzy packages**: interfaces, lifecycle nodes, `ros2_control` hardware interface,
-  EKF/SLAM/AMCL, Nav2 bringup. Blocked: no Jazzy environment. The version rules they must follow
-  are recorded in [ADR 0001](docs/adr/0001-reference-platform.md).
-- **Gazebo / RViz**, **ESP32/FreeRTOS target**, **micro-ROS**, **CAN**, **Docker image build**,
-  **Jenkins execution**: authored or planned but not run (see the status file).
-- **Hardware / HIL**: none. No physical behaviour is claimed.
+- **ROS follow-ups**: lifecycle-managed autonomy nodes and QoS tests, a SLAM Toolbox profile, and
+  a serial hardware backend for the real MCU. The ROS demos run on the deterministic SIL plant,
+  not Gazebo.
+- **ESP32-S3 target** ([firmware/esp32](firmware/esp32/README.md)): sources written, **never
+  compiled** (no ESP-IDF toolchain).
+- **Gazebo / RViz**, **micro-ROS**, **CAN**, CPU-only Docker image, **Jenkins execution**:
+  planned or authored but not run (see the status file).
+- **Hardware / HIL**: none. No physical behaviour is claimed. The [BOM requirements](docs/hardware/bom.md)
+  and [bring-up checklist](docs/hardware/bringup.md) have never been executed.
 
 ## Safety notice
 
@@ -112,7 +132,9 @@ independent physical power cutoff, current-limited drivers and a qualified safet
 
 `firmware/` C11 core, HAL, fake HAL · `protocol/` wire protocol · `host/` ROS-free host libs ·
 `sim/` plant, world, SIL runner · `scenarios/` fault matrix · `python/` CLI, scenario runner,
-renderers · `ros_ws/src/rs_description` URDF · `docs/` ADRs, specs, safety, evidence ·
-`Jenkinsfile`.
+generators, renderers · `ros_ws/src/` `rs_description` (URDF), `rs_interfaces`, `rs_hardware`
+(ros2_control SIL backend), `rs_autonomy` (safety + mission nodes), `rs_bringup` (launch, config,
+launch tests) · `firmware/esp32` ESP32-S3 target (not compiled) · `deployment/` Docker + CI
+scripts · `docs/` ADRs, specs, safety, hardware, operations, evidence · `Jenkinsfile`.
 
 License: MIT ([LICENSE](LICENSE)); third-party components: [docs/dependencies.md](docs/dependencies.md).

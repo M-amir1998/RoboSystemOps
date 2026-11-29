@@ -41,8 +41,10 @@
    (`configs/resource_budgets.yaml`, chosen with a ≤ 1 GB project footprint target).
 2. Work proceeds on the **portable host path**: firmware core, wire protocol, safety state machines,
    ROS-free host libraries and a deterministic closed-loop host SIL, all built with MSVC.
-3. ROS 2 / Nav2 / Gazebo integration stages are **BLOCKED** until an Ubuntu 24.04 + Jazzy environment
-   with ≥ 30 GB free disk is available. They will not be reported as complete.
+3. ROS 2 / Nav2 / Gazebo integration stages were **BLOCKED** at audit time. Later in the session the
+   user authorized Docker (unprivileged container, pinned `ros:jazzy-ros-base` digest), and the ROS 2
+   Jazzy stages 11a–11c were built and tested there (`docs/reference/ros_environment.md`). Gazebo and
+   ESP-IDF remain not provisioned.
 
 ## Milestones
 
@@ -51,9 +53,14 @@
 | 1 | Repo foundation, tooling (`doctor`, `storage`, `repo-check`), budgets, progress files | VERIFIED (`288495f`, pushed) | `pytest` 35 passed; `ruff check` clean; `repo-check` PASS |
 | 2 | Single-source robot parameters, URDF/xacro, frame/unit/time contracts, validation | VERIFIED off-ROS (xacro 2.1.1, `a935c4c`); colcon install BLOCKED | `robosystemops model check` PASS; `pytest` 59 passed |
 | 15 | Motion graphics + README from recorded SIL runs | VERIFIED (host SIL) | `docs/assets/manifest.json` (trace SHA-256, git SHA, seed per asset) |
-| 14 | Jenkinsfile, Dockerfile | IMPLEMENTED_NOT_RUN | no Jenkins server / Docker build on this host |
-| 11a | ROS 2 Jazzy (container): `rs_hardware/RsoSilSystem` ros2_control SystemInterface (real firmware core + wire protocol + plant), generated controller config, SIL launch + launch test | VERIFIED (ROS 2 Jazzy container) | `colcon test`: launch test passes, odometry within 2 mm of truth, link-cut stop; GCC 13 Release + ASan/UBSan 232/232 |
-| 11b–13 | Nav2/EKF/AMCL profiles, mission/safety ROS nodes, Gazebo, ESP32 target | IN PROGRESS / PLANNED | no Jazzy/Gazebo/ESP-IDF; ESP32 sources not written yet |
+| 14 | Jenkinsfile (incl. ROS stage), ROS dev image, CI ROS stage script, CPU Dockerfile | Jenkins IMPLEMENTED_NOT_RUN; ROS image + `deployment/ci/ros_stage.sh` VERIFIED; CPU image IMPLEMENTED_NOT_RUN | no Jenkins server; `ros_stage.sh --clean` from an empty volume: exit 0, 141 s, 5 packages, 8 tests, 0 failures |
+| 10 | Repeated-seed host-SIL benchmark (`robosystemops benchmark`) | VERIFIED (host SIL) | 15/15 runs pass; `docs/testing/sil_benchmark.md` |
+| 12 | ESP32-S3 target sources (`firmware/esp32`): HAL on PCNT/MCPWM/UART/ADC, RX + 200 Hz control tasks, task watchdog | IMPLEMENTED_NOT_RUN | never compiled: no ESP-IDF toolchain |
+| 16 | Hardware requirements, bring-up checklist, operations runbook | written; bring-up PLANNED (never executed) | `docs/hardware/`, `docs/operations/runbook.md` |
+| 11a | ROS 2 Jazzy (container): `rs_hardware/RsoSilSystem` ros2_control SystemInterface (real firmware core + wire protocol + plant), generated controller config, SIL launch + launch test | VERIFIED (ROS 2 Jazzy container) | `colcon test`: SIL drive launch test (odometry bounded at 0.15 m, 2 mm observed), link-cut stop, mock backend bringup; GCC 13 Release + ASan/UBSan 232/232 |
+| 11b | Nav2 SIL profile: generated occupancy map, robot_localization EKF (odom -> base_link), AMCL (map -> odom), NavFn + Regulated Pure Pursuit, stamped velocity output | VERIFIED (ROS 2 Jazzy container) | `test_nav_goal.py`: NavigateToPose dock -> pick_a SUCCEEDED (4/4 runs), truth 0.02-0.06 m from goal, AMCL 0.08-0.12 m / ≤ 0.09 rad from truth (bounds 0.25 m / 0.15 rad) |
+| 11c | `rs_interfaces`, `rs_autonomy`: `rso_safety_node` (supervisor + arbiter + protective field, sole `cmd_vel` publisher) and `rso_mission_node` (MissionManager over Nav2, `ExecuteMission` action); firmware DISARMED until operator ARM | VERIFIED (ROS 2 Jazzy container) | `test_mission_e2e.py` (3 passing runs; 1 earlier run refused ARM because odometry was not yet fresh, test fixed to wait for it): two-station mission COMPLETED; E-stop while moving stopped the robot in 0.22–0.33 s, mission SAFETY_ABORT, no Nav2 goal left executing |
+| 11d, 13 | lifecycle-managed autonomy nodes + QoS tests, SLAM Toolbox profile, serial MCU hardware backend, Gazebo | PLANNED / BLOCKED | Gazebo not provisioned |
 | 7–9 | Deterministic closed-loop host SIL (plant, world, LiDAR, faulty links, real firmware + host stack), mission manager + labelled roadmap navigation stand-in, 17-scenario fault matrix with machine-checked expectations | VERIFIED (host SIL) | `robosystemops scenario run all`: 17/17 PASS; 232/232 C/C++ tests; pytest 117 passed; table in `docs/testing/fault_matrix.md` |
 | 6 | ROS-free host libraries: kinematics + wrap-safe odometry, command arbiter + protective field, firmware transport client, safety supervisor, mission manager | VERIFIED (host: MSVC + Clang) | `host/tests` incl. transport client against the real firmware core over an in-memory link; see `docs/architecture/host_libraries.md` |
 | 5 | Firmware safety FSM (session, arm/disarm, TTL + monotonic watchdog, controlled vs immediate stops, fault latching, explicit clear + rearm), TX queue, adversarial review with 30 confirmed findings fixed and pinned by tests | VERIFIED (host: MSVC + Clang + ASan) | firmware suite incl. `test_firmware.cpp` and `test_firmware_review.cpp`; see `docs/safety/firmware_state_machine.md` |
@@ -66,19 +73,21 @@
 |---|---|
 | 1. Host unit tests with fake clock/HAL | VERIFIED |
 | 2. Deterministic closed-loop SIL (plant + protocol + firmware core) | VERIFIED: full robot host SIL, 17 scenarios |
-| 3. ROS mock bringup | VERIFIED via the SIL backend (stronger than mock) |
-| 4. ROS + plant SIL | VERIFIED: ros2_control drive + firmware + plant (navigation pending) |
+| 3. ROS mock bringup | VERIFIED: mock_components backend, controllers active (`test_mock_bringup.py`) |
+| 4. ROS + plant SIL | VERIFIED: ros2_control + firmware + plant; Nav2 + EKF + AMCL; safety-gated missions and E-stop |
 | 5. Gazebo integration | BLOCKED (no Gazebo Harmonic; disk reserve) |
-| 6. Cross-compiled MCU firmware | BLOCKED (no ESP-IDF toolchain; disk reserve) |
+| 6. Cross-compiled MCU firmware | BLOCKED (sources exist in `firmware/esp32`; no ESP-IDF toolchain) |
 | 7. MCU bench test / HIL | BLOCKED (no hardware) |
 | 8. Low-speed physical robot tests | BLOCKED (no hardware) |
 
 ## Known limitations
 
-- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI);
-  GCC and Linux builds are not executed on this machine.
-- No Jenkins server available; the Jenkinsfile (when added) is IMPLEMENTED_NOT_RUN until executed.
-- Safety functions are educational and not certified; see `docs/safety/` (when added).
+- Host builds verified with MSVC 19.50 and Clang 20.1.8 (bundled with VS Build Tools, MSVC ABI), and
+  with GCC 13.3 (Release with `-Werror`, ASan + UBSan) in the Ubuntu 24.04 container.
+- No Jenkins server available; the Jenkinsfile is IMPLEMENTED_NOT_RUN until executed (its stage
+  commands and scripts were run locally).
+- ROS timing comes from a non-real-time container on Windows (no FIFO scheduling).
+- Safety functions are educational and not certified; see `docs/safety/`.
 
 ## Release gate (spec §44) — assessment
 
@@ -86,18 +95,22 @@ The **initial full SIL release gate is NOT met** and no release tag was created:
 - met: portable firmware/transport, fake HAL, watchdog/fault tests, closed-loop SIL, mission
   orchestration, safety gating, deterministic fault injection, diagnostics, measured CPU tests,
   four animations/figures from actual runs, README, secret scan, incremental pushes;
-- not met: ROS 2 Jazzy workspace (ros2_control, EKF, Nav2) built and tested; Jenkins executed;
-  ESP32 cross-compile. The hero animation is a host-SIL run, not a Nav2/Gazebo run.
+- met since the first assessment: ROS 2 Jazzy workspace (ros2_control, EKF, AMCL, Nav2, safety and
+  mission nodes) built and tested in a container;
+- not met: Jenkins executed; ESP32 cross-compile; Gazebo. The hero animation is a host-SIL run, not
+  a Nav2/Gazebo run.
 
 ## Session-end evidence (2026-11-28)
 
 | Item | Result |
 |---|---|
 | Branch / remote | `develop` on `M-amir1998/RoboSystemOps`, each milestone pushed and remote SHA verified |
-| C/C++ tests | 232/232 (MSVC 19.50 Release, ASan, Clang 20.1.8 strict) |
-| Python tests | 117 passed (incl. SIL gate, determinism check) |
-| SIL fault matrix | 17/17 scenarios PASS (`docs/testing/fault_matrix.md`) |
-| Static analysis | clang-tidy 0 findings, clang-format/ruff clean |
+| C/C++ tests | 232/232 (MSVC 19.50 Release, ASan, Clang 20.1.8 strict; GCC 13.3 Release and ASan+UBSan in Ubuntu 24.04) |
+| ROS 2 Jazzy | 5 packages; 4 launch tests pass (SIL drive, mock bringup, Nav2 goal, mission + E-stop) from a clean build volume |
+| Python tests | 126 passed (incl. SIL gate, determinism check, generated-artifact drift, Nav2 config checks) |
+| SIL fault matrix | 17/17 scenarios PASS (`docs/testing/fault_matrix.md`); benchmark 15/15 seeded runs |
+| Static analysis | see the session-end row below; clang-format/ruff clean |
 | Fuzzing | libFuzzer 6.0 M execs / 121 s on the decoder, 0 crashes |
 | Secret scan | gitleaks 8.30.1 tree + history clean before every push |
-| Resources | project footprint < 1 GB; C: free fluctuated 6.4–19.7 GB from external causes |
+| Resources | project footprint < 1 GB outside Docker. At session end the Docker data this session created was removed by name: images `rso/ros-jazzy-dev:local` (5.13 GB) and `ros:jazzy-ros-base`, volume `rso_build`, and the build cache (4.12 GB, all entries from this session's image build). That is about 9.7 GB inside Docker's data disk. C: free space did not change (60.30 GB before and after), because the Docker Desktop disk image does not shrink by itself. Pre-existing volumes (two anonymous volumes from 13–14 Nov, four `supabase_*`) were left untouched |
+| Static analysis (re-run at session end) | clang-tidy 25 sources, 0 findings, after fixing 19 findings that had accumulated in `host/` and `sim/` (`performance-enum-size` disabled for the C11 headers); 232/232 on host-release, host-asan and host-clang; 17/17 scenarios; pytest 126. These last fixes (defensive optional checks, no allocation in `convex_overlap`) were not re-run through the ROS stage, because the images had already been removed |

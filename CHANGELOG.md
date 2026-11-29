@@ -57,8 +57,31 @@ No release has been tagged yet.
   link-fault topic); ros2_control xacro (sil / mock backends); `rs_bringup` with a generated
   controller configuration and a SIL launch test (drive, odometry vs truth, link-cut stop).
   `deployment/docker/ros-jazzy.Dockerfile` pins the base image by digest.
+- Nav2 SIL profile (`rs_bringup/launch/nav.launch.py`): occupancy map generated from the SIL
+  world (`robosystemops gen`), robot_localization EKF, AMCL, NavFn + Regulated Pure Pursuit with
+  stamped velocity output; NavigateToPose launch test judged on ground truth; mock-backend
+  bringup test; configuration cross-checked against `robot.yaml` by the Python suite.
+- Safety-gated ROS command path: `rs_interfaces` (FirmwareStatus, SafetyStatus, ExecuteMission),
+  `rs_autonomy` with `rso_safety_node` (host supervisor + arbiter + protective field; the only
+  `/diff_drive_controller/cmd_vel` publisher) and `rso_mission_node` (host MissionManager over Nav2
+  NavigateToPose). The SIL hardware gains `auto_arm:=false` so the supervisor owns ARM/DISARM/ESTOP.
+  `mission.launch.py` and an end-to-end launch test (mission completion, E-stop, no leaked goal).
+  Safety limits and the station table are generated from `robot.yaml` and the SIL world.
+- `robosystemops benchmark`: repeated-seed host-SIL runs aggregated into
+  `docs/testing/sil_benchmark.md` (verdicts, mission time, clearance, step CPU time, environment).
+- CI: `deployment/ci/ros_stage.sh` (ROS 2 Jazzy build + launch tests in an unprivileged container),
+  wired into the Jenkinsfile `RUN_ROS` stage; `.dockerignore`; `reports/` ignored and rejected by
+  `repo-check`.
+- ESP32-S3 target sources (`firmware/esp32`, ESP-IDF v6.1.1, IMPLEMENTED_NOT_RUN: never compiled):
+  HAL on PCNT/MCPWM/UART/ADC, RX task + 200 Hz control task with the task watchdog.
+- Hardware requirements (`docs/hardware/bom.md`), bring-up checklist (`docs/hardware/bringup.md`,
+  never executed) and the SIL operations runbook (`docs/operations/runbook.md`).
+- README, dependencies, status and next steps updated for the ROS 2 layer.
 
 ### Fixed
+- CPU Dockerfile: base pinned by digest; uses the image's existing UID-1000 `ubuntu` user.
+- clang-tidy clean again (19 findings): checked optional access in the mission manager, no
+  allocation in the noexcept `convex_overlap`, narrower loop bound, explicit snprintf discard.
 - GCC 13 `-Wconversion` finding in the velocity estimator (found by the first Linux build).
 - FetchContent no longer writes into the source tree when the repository is mounted read-only.
 - Firmware (from the adversarial review, all pinned by tests): duty is now zeroed before the

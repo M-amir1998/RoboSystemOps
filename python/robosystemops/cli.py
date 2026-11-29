@@ -67,6 +67,13 @@ def _build_parser() -> argparse.ArgumentParser:
     rep = sub.add_parser("report", help="print the checks of a finished scenario run")
     rep.add_argument("run_dir", type=Path, help="runs/<timestamp>/<scenario>")
 
+    bench = sub.add_parser("benchmark", help="repeated-seed host-SIL benchmark report")
+    bench.add_argument("scenarios", nargs="*", help="scenario names (default: a standard set)")
+    bench.add_argument("--seeds", type=int, default=5, help="seeds 1..N per scenario")
+    bench.add_argument("--preset", default="host-release")
+    bench.add_argument("--out", type=Path, help="raw results root (default runs/bench_<utc>)")
+    bench.add_argument("--report", type=Path, help="write the markdown report here")
+
     lint = sub.add_parser("lint", help="ruff + clang-format (+ clang-tidy with --tidy)")
     lint.add_argument("--tidy", action="store_true", help="also run clang-tidy (needs host-clang)")
 
@@ -166,6 +173,16 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(scenarios.format_result(res))
             return 0 if res.passed else 1
+        if args.command == "benchmark":
+            from robosystemops import benchmark, scenarios
+
+            try:
+                return benchmark.main(
+                    args.scenarios, args.seeds, args.preset, args.out, args.report
+                )
+            except scenarios.ScenarioError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return EXIT_ENV_ERROR
         if args.command == "lint":
             from robosystemops import lint
 
