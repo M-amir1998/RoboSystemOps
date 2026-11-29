@@ -1,5 +1,7 @@
 # RoboSystemOps
 
+> **Note:** This code was developed during the **IEEE CIS Summer School Paderborn**.
+
 **An autonomous mobile robot built as a system, from the mission down to the motor command:** a
 portable MCU firmware core, a versioned wire protocol, a safety-oriented supervisor, mission
 orchestration, and a deterministic closed-loop simulation that injects faults and checks how the
